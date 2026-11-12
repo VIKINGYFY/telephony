@@ -1,0 +1,55 @@
+Subject: [PATCH] libsrtp: expose checked authentication tag lengths
+
+--- a/include/srtp.h
++++ b/include/srtp.h
+@@ -371,6 +371,15 @@
+  *    - srtp_err_status_ok if the profile was returned.
+  *    - srtp_err_status_bad_param if any argument is NULL.
+  */
++/**
++ * Override the RTP and RTCP authentication tag lengths after setting a profile.
++ * AES-GCM accepts 8 or 16 bytes; HMAC-SHA1 accepts 4 or 10 bytes.
++ * Invalid values leave the policy unchanged.
++ */
++srtp_err_status_t srtp_policy_set_auth_tag_lengths(srtp_policy_t policy,
++                                                size_t rtp_len,
++                                                size_t rtcp_len);
++
+ srtp_err_status_t srtp_policy_get_profile(srtp_policy_t policy,
+                                           srtp_profile_t *profile);
+ 
+--- a/srtp/srtp_policy.c
++++ b/srtp/srtp_policy.c
+@@ -997,6 +997,32 @@
+     return srtp_err_status_ok;
+ }
+ 
++srtp_err_status_t srtp_policy_set_auth_tag_lengths(srtp_policy_t policy,
++                                                size_t rtp_len,
++                                                size_t rtcp_len)
++{
++    if (policy == NULL || policy->profile == srtp_profile_reserved) {
++        return srtp_err_status_bad_param;
++    }
++    if (policy->profile == srtp_profile_null_null) {
++        if (rtp_len != 0 || rtcp_len != 0) {
++            return srtp_err_status_bad_param;
++        }
++    } else if (policy->profile == srtp_profile_aead_aes_128_gcm ||
++               policy->profile == srtp_profile_aead_aes_256_gcm) {
++        if ((rtp_len != 8 && rtp_len != 16) ||
++            (rtcp_len != 8 && rtcp_len != 16)) {
++            return srtp_err_status_bad_param;
++        }
++    } else if ((rtp_len != 4 && rtp_len != 10) ||
++               (rtcp_len != 4 && rtcp_len != 10)) {
++        return srtp_err_status_bad_param;
++    }
++    policy->rtp.auth_tag_len = rtp_len;
++    policy->rtcp.auth_tag_len = rtcp_len;
++    return srtp_err_status_ok;
++}
++
+ srtp_err_status_t srtp_policy_get_profile(srtp_policy_t policy,
+                                           srtp_profile_t *profile)
+ {

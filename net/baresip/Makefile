@@ -8,12 +8,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=baresip
-PKG_VERSION:=3.16.0
-PKG_RELEASE:=3
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/baresip/baresip/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=95338c4e4dd6931c94d425d69089b66d32c173e48cb992344e856ead7ba9393b
+PKG_SOURCE_DATE:=2026-11-12
+PKG_SOURCE_VERSION:=9900281968433a29b796256c1022a8a3ba24bd6f
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-990028196843.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/baresip/baresip/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=e8b2af4932fbbbc3ebc59fbfad899096c107f3bc4fb1776441229825176fe751
+PKG_BUILD_DIR:=$(BUILD_DIR)/baresip-9900281968433a29b796256c1022a8a3ba24bd6f
 
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=docs/COPYING
@@ -62,13 +65,11 @@ baresip-mods:= \
 	ctrl_tcp \
 	debug_cmd \
 	dtls_srtp \
-	ebuacip \
 	echo \
 	evdev \
 	fakevideo \
 	g711 \
 	g722 \
-	g726 \
 	gst \
 	httpd \
 	httpreq \
@@ -184,13 +185,11 @@ $(eval $(call BuildPlugin,ctrl_dbus,DBus control interface,+glib2))
 $(eval $(call BuildPlugin,ctrl_tcp,TCP control interface,))
 $(eval $(call BuildPlugin,debug_cmd,Debug commands,))
 $(eval $(call BuildPlugin,dtls_srtp,DTLS-SRTP end-to-end encryption,))
-$(eval $(call BuildPlugin,ebuacip,EBU ACIP [Audio Contribution over IP] Profile,))
 $(eval $(call BuildPlugin,echo,Echo server module,))
 $(eval $(call BuildPlugin,evdev,Linux input driver,))
 $(eval $(call BuildPlugin,fakevideo,Fake video input/output driver,))
 $(eval $(call BuildPlugin,g711,G.711 audio codec,))
 $(eval $(call BuildPlugin,g722,G.722 audio codec,+libspandsp))
-$(eval $(call BuildPlugin,g726,G.726 audio codec,+libspandsp))
 $(eval $(call BuildPlugin,gst,Gstreamer 1.0 playbin pipeline,@AUDIO_SUPPORT +glib2 +libgstreamer1))
 $(eval $(call BuildPlugin,httpd,HTTP webserver UI-module,))
 $(eval $(call BuildPlugin,httpreq,HTTP request module,))

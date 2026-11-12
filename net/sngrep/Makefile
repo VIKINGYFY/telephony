@@ -8,18 +8,20 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=sngrep
-
-PKG_VERSION:=1.6.0
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
+
+PKG_SOURCE_DATE:=2026-11-09
+PKG_SOURCE_VERSION:=2677ddfb793bffdea5f182a50b2580c3d7421ada
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-2677ddfb793b.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/irontec/sngrep/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=f986eceb4884b110a2a413cc3ae990ff0eac1a323de335a70750faeba34a4cfb
+PKG_BUILD_DIR:=$(BUILD_DIR)/sngrep-2677ddfb793bffdea5f182a50b2580c3d7421ada
 
 PKG_MAINTAINER:=
 PKG_LICENSE:=GPL-3.0+
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:irontec:sngrep
-
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://github.com/irontec/sngrep/releases/download/v$(PKG_VERSION)
-PKG_HASH:=fd80964d6560f2ff57b4f5bef2353d1a6f7c48d2f1a5f0a167c854bd2e801999
 
 PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1

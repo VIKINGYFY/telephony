@@ -1,13 +1,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=baresip-apps
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
 
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/baresip/baresip-apps.git
-PKG_SOURCE_VERSION:=0b25d61247f3e8d15071b09223e35f8806dacad8
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_SOURCE_VERSION).tar.gz
-PKG_MIRROR_HASH:=35599fa7d081640a86a0ae91e1b46209fa1ddd41295332948ec29fa5a15c2b65
+PKG_SOURCE_DATE:=2026-11-04
+PKG_SOURCE_VERSION:=7ed55f3e9cc5754f37868a487c18e2fa8631971b
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-7ed55f3e9cc5.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/baresip/baresip-apps/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=0d9df61666834e6aba20911436a89125db59d6309fbb11a563434dd8814272e0
+PKG_BUILD_DIR:=$(BUILD_DIR)/baresip-apps-7ed55f3e9cc5754f37868a487c18e2fa8631971b
 
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=docs/COPYING
@@ -30,6 +32,7 @@ baresip-apps:= \
 	auloop \
 	autotest \
 	b2bua \
+	ebuacip \
 	intercom \
 	kaoptions \
 	multicast \
@@ -69,3 +72,5 @@ $(eval $(call BuildPlugin,multicast,Mulitcast Support,))
 $(eval $(call BuildPlugin,parcall,Parallel call module,))
 $(eval $(call BuildPlugin,qualify,Pinging of peer in CALL_STATE_INCOMING via SIP OPTIONS,))
 $(eval $(call BuildPlugin,vidloop,Video Loop,))
+
+$(eval $(call BuildPlugin,ebuacip,EBU ACIP Support,))

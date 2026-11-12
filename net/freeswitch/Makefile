@@ -6,17 +6,18 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=freeswitch
-PKG_VERSION:=1.10.12
-PKG_RELEASE:=3
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
+
+PKG_SOURCE_DATE:=2026-11-09
+PKG_SOURCE_VERSION:=b791f28d010f165c8e057602c2b7e60111706454
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-b791f28d010f.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/signalwire/freeswitch/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=7e8f8748a1e2d0f0baffd1a4d5f3940fa3099bd6f2d8bf60d4c471f9ced00762
+PKG_BUILD_DIR:=$(BUILD_DIR)/freeswitch-b791f28d010f165c8e057602c2b7e60111706454
 PKG_MAINTAINER:=
 
-PKG_SOURCE:=freeswitch-$(PKG_VERSION).-release.tar.xz
-PKG_SOURCE_URL:=https://files.freeswitch.org/releases/freeswitch
-PKG_HASH:=e324e4ae063e692c42b93031157329bae339ea007e611d3535333deaed85aa47
-
 PKG_CPE_ID:=cpe:/a:freeswitch:freeswitch
-
-PKG_BUILD_DIR:=$(BUILD_DIR)/freeswitch-$(PKG_VERSION).-release
 
 PKG_BUILD_DEPENDS:=perl/host
 
@@ -69,7 +70,6 @@ FS_TLS_DIR:=$(FS_SYSCONF_DIR)/freeswitch/tls
 FS_TZ_DIR:=$(FS_DATA_DIR)/tz
 
 FS_MOD_AVAILABLE:= \
-	abstraction \
 	alsa \
 	amr \
 	amrwb \
@@ -81,17 +81,14 @@ FS_MOD_AVAILABLE:= \
 	blacklist \
 	callcenter \
 	cdr_csv \
-	cdr_mongodb \
 	cdr_pg_csv \
 	cdr_sqlite \
 	cidlookup \
-	clearmode \
 	cluechoo \
 	commands \
 	conference \
 	console \
 	curl \
-	dahdi_codec \
 	db \
 	dialplan_asterisk \
 	dialplan_directory \
@@ -107,7 +104,6 @@ FS_MOD_AVAILABLE:= \
 	event_multicast \
 	event_socket \
 	event_test \
-	event_zmq \
 	expr \
 	fail2ban \
 	fifo \
@@ -117,13 +113,10 @@ FS_MOD_AVAILABLE:= \
 	g723_1 \
 	g729 \
 	graylog2 \
-	gsmopen \
-	h26x \
 	hash \
 	hiredis \
 	httapi \
 	http_cache \
-	isac \
 	json_cdr \
 	lcr \
 	ldap \
@@ -132,28 +125,20 @@ FS_MOD_AVAILABLE:= \
 	loopback \
 	lua \
 	mariadb \
-	mp4v \
 	native_file \
 	nibblebill \
 	odbc_cdr \
 	opus \
 	opusfile \
-	oreka \
 	perl \
 	pgsql \
 	png \
 	pocketsphinx \
-	portaudio \
-	portaudio_stream \
 	posix_timer \
 	prefix \
 	python3 \
-	radius_cdr \
 	random \
-	raven \
-	rayo \
 	redis \
-	rss \
 	rtc \
 	rtmp \
 	say_de \
@@ -182,15 +167,10 @@ FS_MOD_AVAILABLE:= \
 	snapshot \
 	sndfile \
 	snmp \
-	snom \
 	sofia \
-	sonar \
 	spandsp \
 	spy \
-	ssml \
-	stress \
 	syslog \
-	theora \
 	tone_stream \
 	translate \
 	tts_commandline \
@@ -205,7 +185,6 @@ FS_MOD_AVAILABLE:= \
 	xml_ldap \
 	xml_rpc \
 	xml_scgi \
-	yaml \
 	yuv
 
 PKG_CONFIG_DEPENDS:= \
@@ -669,11 +648,6 @@ CONFIGURE_VARS+= \
 	PYTHON3_SITE_DIR="$(FS_PYTHON3_SITE_DIR)"
 endif
 
-# mod_radius_cdr runs configure in libs/freeradius-client. Let
-# freeradius-client know /dev/urandom is available on target devices.
-MAKE_VARS+= \
-	ac_cv_dev_urandom=yes
-
 # Make sphinxbase use fixed point math when soft float support is
 # enabled on target devices.
 ifeq ($(CONFIG_SOFT_FLOAT),y)
@@ -686,11 +660,6 @@ FS_LIBS_URL:=https://files.freeswitch.org/downloads/libs
 FS_POCKETSPHINX_URL:=@SF/cmusphinx/pocketsphinx
 FS_SPHINX_URL:=@SF/cmusphinx/sphinxbase
 
-# mod_event_zmq
-FS_ZEROMQ_FILE:=zeromq-2.1.9.tar.gz
-FS_ZEROMQ_HASH:=f3542f756687e622beef3a75c8e027fe2d95d4654350cbca4c070ffc58d9ace0
-FS_ZEROMQ_URL:=http://download.zeromq.org
-
 # mod_pocketsphinx
 FS_POCKETSPHINX_FILE:=pocketsphinx-5prealpha.tar.gz
 FS_POCKETSPHINX_HASH:=ef5bb5547e2712bdf571f256490ef42a47962033892efd9d7df8eed7fe573ed9
@@ -701,14 +670,6 @@ FS_SPHINXBASE_HASH:=f72bdb59e50b558bed47cc2105777200d2b246a0f328e913de16a9b22f9a
 FS_SPHINXMODEL_FILE:=communicator_semi_6000_20080321.tar.gz
 FS_SPHINXMODEL_HASH:=dbb5e9fb85000a7cb97d6958a3ef8d77532dc55fc730ac6979705e8645cb0c18
 
-# mod_radius_cdr
-FS_FREERADIUS_CLIENT_FILE:=freeradius-client-1.1.7.tar.gz
-FS_FREERADIUS_CLIENT_HASH:=eada2861b8f4928e3ac6b5bbfe11e92cd6cdcacfce40cae1085e77c1b6add0e9
-
-ifneq ($(CONFIG_PACKAGE_freeswitch-mod-event-zmq),)
-$(eval $(call Download/files,zmq,$(FS_ZEROMQ_FILE),$(FS_ZEROMQ_URL),$(FS_ZEROMQ_HASH)))
-endif
-
 ifneq ($(CONFIG_PACKAGE_freeswitch-mod-pocketsphinx)$(CONFIG_PACKAGE_freeswitch-misc-grammar),)
 TARGET_CFLAGS += -DPOCKETSPHINX_MAJOR_VERSION=5
 
@@ -717,12 +678,9 @@ $(eval $(call Download/files,sphinxbase,$(FS_SPHINXBASE_FILE),$(FS_SPHINX_URL)/5
 $(eval $(call Download/files,communicator,$(FS_SPHINXMODEL_FILE),$(FS_LIBS_URL),$(FS_SPHINXMODEL_HASH)))
 endif
 
-ifneq ($(CONFIG_PACKAGE_freeswitch-mod-radius-cdr),)
-$(eval $(call Download/files,freeradius-client,$(FS_FREERADIUS_CLIENT_FILE),$(FS_LIBS_URL),$(FS_FREERADIUS_CLIENT_HASH)))
-endif
-
 define Build/Prepare
 	$(call Build/Prepare/Default)
+	$(CP) $(PKG_BUILD_DIR)/build/modules.conf.in $(PKG_BUILD_DIR)/modules.conf
 
 	echo '#applications/mod_random' >> $(PKG_BUILD_DIR)/modules.conf
 	echo '#codecs/mod_yuv' >> $(PKG_BUILD_DIR)/modules.conf
@@ -743,33 +701,15 @@ ifneq ($(CONFIG_PACKAGE_freeswitch-misc-grammar),)
 	$(call Package/freeswitch/enable/plugin,mod_pocketsphinx)
 endif
 
-# Hack for mod_gsmopen - it has a build-time dep on mod_spandsp
-ifneq ($(CONFIG_PACKAGE_freeswitch-mod-gsmopen),)
-	$(call Package/freeswitch/enable/plugin,mod_spandsp)
-endif
-
-# Hack for mod_ssml - it has a build-time dep on mod_rayo.
-ifneq ($(CONFIG_PACKAGE_freeswitch-mod-ssml),)
-	$(call Package/freeswitch/enable/plugin,mod_rayo)
-endif
-
 	$(call Build/Configure/Default)
 endef
 
 define Build/Compile
 # Copy some source files if certain modules are selected
-ifneq ($(CONFIG_PACKAGE_freeswitch-mod-event-zmq),)
-	$(CP) $(DL_DIR)/$(FS_ZEROMQ_FILE) $(PKG_BUILD_DIR)/libs
-endif
-
 ifneq ($(CONFIG_PACKAGE_freeswitch-mod-pocketsphinx)$(CONFIG_PACKAGE_freeswitch-misc-grammar),)
 	$(CP) $(DL_DIR)/$(FS_POCKETSPHINX_FILE) $(PKG_BUILD_DIR)/libs
 	$(CP) $(DL_DIR)/$(FS_SPHINXBASE_FILE) $(PKG_BUILD_DIR)/libs
 	$(CP) $(DL_DIR)/$(FS_SPHINXMODEL_FILE) $(PKG_BUILD_DIR)/libs
-endif
-
-ifneq ($(CONFIG_PACKAGE_freeswitch-mod-radius-cdr),)
-	$(CP) $(DL_DIR)/$(FS_FREERADIUS_CLIENT_FILE) $(PKG_BUILD_DIR)/libs
 endif
 
 	$(call Build/Compile/Default)
@@ -818,7 +758,6 @@ $(eval $(call BuildPackage,freeswitch-misc-timezones))
 $(eval $(call Package/freeswitch/Example,curl))
 $(eval $(call Package/freeswitch/Example,insideout))
 $(eval $(call Package/freeswitch/Example,minimal))
-$(eval $(call Package/freeswitch/Example,rayo))
 $(eval $(call Package/freeswitch/Example,sbc))
 $(eval $(call Package/freeswitch/Example,softphone))
 $(eval $(call Package/freeswitch/Example,testing))
@@ -865,7 +804,6 @@ $(eval $(call Package/freeswitch/Misc,misc-images,Images,This package includes t
 # 4 - Module dependencies
 ################################
 
-$(eval $(call Package/freeswitch/Module,abstraction,API abstraction,This module provides a way to create new API functions via regex\nrewriting.,))
 $(eval $(call Package/freeswitch/Module,alsa,ALSA endpoint,ALSA endpoint module.,+alsa-lib))
 $(eval $(call Package/freeswitch/Module,amr,AMR passthrough,Passthrough AMR codec support.,))
 $(eval $(call Package/freeswitch/Module,amrwb,AMR wideband passthrough,Passthrough AMR wideband codec support.,))
@@ -877,17 +815,14 @@ $(eval $(call Package/freeswitch/Module,bert,BERT,Line testing tool.,))
 $(eval $(call Package/freeswitch/Module,blacklist,Blacklist helper,This module provides tools to blacklist callers.,))
 $(eval $(call Package/freeswitch/Module,callcenter,Call center,This module implements Automated Call Distribution queues.,))
 $(eval $(call Package/freeswitch/Module,cdr_csv,CSV CDR,CSV Call Detail Record handler.,))
-$(eval $(call Package/freeswitch/Module,cdr_mongodb,MongoDB CDR,MongoDB Call Detail Record handler.,))
 $(eval $(call Package/freeswitch/Module,cdr_pg_csv,PostgreSQL CDR,PostgreSQL Call Detail Record handler.,+libpq))
 $(eval $(call Package/freeswitch/Module,cdr_sqlite,SQLite CDR,SQLite Call Detail Record handler.,))
 $(eval $(call Package/freeswitch/Module,cidlookup,Caller ID lookup,This module provides an API for querying caller ID name and location\ndata.,))
-$(eval $(call Package/freeswitch/Module,clearmode,Clearmode,Clearmode codec passthrough support.,))
 $(eval $(call Package/freeswitch/Module,cluechoo,Clue Choo,This demo module renders a Clue Choo train on the FreeSWITCH console.,+libncurses))
 $(eval $(call Package/freeswitch/Module,commands,Commands,This module provides miscellaneous API commands.,))
 $(eval $(call Package/freeswitch/Module,conference,Conference,This module provides multi-party conferencing.,+openal-soft))
 $(eval $(call Package/freeswitch/Module,console,Console logger,Allows control over what messages get logged to the console.,))
 $(eval $(call Package/freeswitch/Module,curl,cURL,This module provides an API for making HTTP requests with cURL.,))
-$(eval $(call Package/freeswitch/Module,dahdi_codec,DAHDI codec,DAHDI codec module.,))
 $(eval $(call Package/freeswitch/Module,db,DB,This module implements a simple db API with group support. Also can be\nused as a limit db backend.,))
 $(eval $(call Package/freeswitch/Module,dialplan_asterisk,Asterisk dialplan,Asterisk extensions.conf style dialplan parser.,))
 $(eval $(call Package/freeswitch/Module,dialplan_directory,Directory dialplan,Directory dialplan support.,))
@@ -903,7 +838,6 @@ $(eval $(call Package/freeswitch/Module,esl,Single ESL,This module adds an API f
 $(eval $(call Package/freeswitch/Module,event_multicast,Multicast Event,Multicast Event System for FreeSWITCH.,))
 $(eval $(call Package/freeswitch/Module,event_socket,Event socket,Sends events via a single socket. Needed for fs_cli.,))
 $(eval $(call Package/freeswitch/Module,event_test,Event test,Event demo module.,))
-$(eval $(call Package/freeswitch/Module,event_zmq,ZMQ event,ZMQ event module.,))
 $(eval $(call Package/freeswitch/Module,expr,Expr,This module adds expr support for expression evaluation.,))
 $(eval $(call Package/freeswitch/Module,fail2ban,Fail2ban logging,Provides support for Fail2ban logging.,))
 $(eval $(call Package/freeswitch/Module,fifo,FIFO,This module adds a first-in first-out queue system.,))
@@ -913,13 +847,10 @@ $(eval $(call Package/freeswitch/Module,fsv,FSV,This module provides dialplan ap
 $(eval $(call Package/freeswitch/Module,g723_1,G.723.1 passthrough,G.723.1 codec passthrough.,))
 $(eval $(call Package/freeswitch/Module,g729,G.729 passthrough,G.729 codec passthrough.,))
 $(eval $(call Package/freeswitch/Module,graylog2,Graylog2 logger,GELF logger for Graylog2 and Logstash.,))
-$(eval $(call Package/freeswitch/Module,gsmopen,GSM endpoint,GSMopen is a channel driver that allows an SMS to be sent to and from\nFreeSWITCH as well as incoming and outgoing GSM voice calls.,+gsmlib +libctb +libjpeg-turbo +libtiff))
-$(eval $(call Package/freeswitch/Module,h26x,H.26x passthrough,H.26x video codec passthrough.,))
 $(eval $(call Package/freeswitch/Module,hash,Hash,This module provides a key-value in-memory datastore. Usable as a\nlimit backend.,))
 $(eval $(call Package/freeswitch/Module,hiredis,Redis client,This module provides a mechanism to use Redis as a datastore.,+libhiredis))
 $(eval $(call Package/freeswitch/Module,httapi,HT-TAPI,This module provides an API for controlling the switch by responding\nto HTTP requests.,))
 $(eval $(call Package/freeswitch/Module,http_cache,HTTP GET with caching,This module provides an API for making HTTP GET requests where the\nresult is cached.,))
-$(eval $(call Package/freeswitch/Module,isac,iSAC,iSAC codec support.,@arm||i386||mips||mips64||mips64el||mipsel||x86_64))
 $(eval $(call Package/freeswitch/Module,json_cdr,JSON CDR,JSON-based Call Detail Record handler.,))
 $(eval $(call Package/freeswitch/Module,lcr,LCR,This module adds a facility for least-cost routing.,))
 $(eval $(call Package/freeswitch/Module,ldap,LDAP,LDAP module for FreeSWITCH.,+libopenldap))
@@ -928,28 +859,20 @@ $(eval $(call Package/freeswitch/Module,logfile,File logger,Logs FreeSWITCH outp
 $(eval $(call Package/freeswitch/Module,loopback,Loopback,A loopback channel driver.,))
 $(eval $(call Package/freeswitch/Module,lua,Lua,Lua language interface for FreeSWITCH.,+liblua))
 $(eval $(call Package/freeswitch/Module,mariadb,MariaDB,Adds MariaDB support.,+libmariadb))
-$(eval $(call Package/freeswitch/Module,mp4v,MP4 video passthrough,MP4 video passthrough.,))
 $(eval $(call Package/freeswitch/Module,native_file,Native file,Plays files that are already encoded in the right format.,))
 $(eval $(call Package/freeswitch/Module,nibblebill,Nibblebill,This module allows for real-time accounting of a cash balance and\nusing that information for call routing.,))
 $(eval $(call Package/freeswitch/Module,odbc_cdr,ODBC CDR,ODBC Call Detail Record handler.,))
 $(eval $(call Package/freeswitch/Module,opus,Opus,Opus codec support.,+libopus))
 $(eval $(call Package/freeswitch/Module,opusfile,Opus file,Read and Write OGG/Opus files.,+libopusenc +libopusfile))
-$(eval $(call Package/freeswitch/Module,oreka,Oreka,This module provides media recording with the Oreka cross-platform\naudio stream recording and retrieval system.,))
 $(eval $(call Package/freeswitch/Module,perl,Perl,This package contains mod_perl for FreeSWITCH.,+libdb47 +libgdbm +perlbase-essential @PERL_THREADS))
 $(eval $(call Package/freeswitch/Module,pgsql,PostgreSQL,Adds PostgreSQL support.,+libpq))
 $(eval $(call Package/freeswitch/Module,png,PNG,Allows playback of video using PNG files.,@FS_WITH_PNG))
 $(eval $(call Package/freeswitch/Module,pocketsphinx,Pocketsphinx,This module allows speech recognition. You might want to install\nfreeswitch-misc-grammar as well.,+libsamplerate)) # When libsamplerate is found it'll be linked against, there is no switch to turn it off
-$(eval $(call Package/freeswitch/Module,portaudio,Portaudio,Voice through a local soundcard.,+portaudio))
-$(eval $(call Package/freeswitch/Module,portaudio_stream,Portaudio streaming,Stream from an external audio source for Music on Hold.,+portaudio))
 $(eval $(call Package/freeswitch/Module,posix_timer,POSIX timer,Add POSIX timer support.,))
 $(eval $(call Package/freeswitch/Module,prefix,Prefix match,This module provides a data store with fast lookups by the longest\nprefix match rule.,))
 $(eval $(call Package/freeswitch/Module,python3,Python3,Python3 support module.,+python3-light))
-$(eval $(call Package/freeswitch/Module,radius_cdr,Radius CDR,Radius Call Detail Record handler.,))
 $(eval $(call Package/freeswitch/Module,random,Entropy,This module extracts entropy from FreeSWITCH and feeds it into\n/dev/random.,))
-$(eval $(call Package/freeswitch/Module,raven,Raven logging,Adds support for logging to Raven instances.,))
-$(eval $(call Package/freeswitch/Module,rayo,Rayo,Rayo/XMPP 3PCC server for FreeSWITCH.,+freeswitch-mod-ssml))
 $(eval $(call Package/freeswitch/Module,redis,Redis limit backend,This module provides a mechanism to use Redis as a limit backend data\nstore.,))
-$(eval $(call Package/freeswitch/Module,rss,RSS,Parses and reads XML based RSS feeds and reads the entries aloud via a TTS engine.,))
 $(eval $(call Package/freeswitch/Module,rtc,Media streaming,Media streaming as used by WebRTC and mod_verto.,))
 $(eval $(call Package/freeswitch/Module,rtmp,RTMP endpoint,RTMP endpoint support. Allows FreeSWITCH to be used from RTMP clients.,))
 $(eval $(call Package/freeswitch/Module,say_de,German Say,Uses prerecorded sounds to read or say various things.,))
@@ -978,15 +901,10 @@ $(eval $(call Package/freeswitch/Module,sms,SMS,This module provides an abstract
 $(eval $(call Package/freeswitch/Module,snapshot,Snapshot,This module can record a sliding window of audio and take snapshots\nto disk.,))
 $(eval $(call Package/freeswitch/Module,sndfile,Soundfile,Adds sound format support via libsndfile.,+libsndfile))
 $(eval $(call Package/freeswitch/Module,snmp,SNMP,An SNMP stats reporter.,+libnetsnmp))
-$(eval $(call Package/freeswitch/Module,snom,SNOM,This module implements features specific to SNOM phones.,))
 $(eval $(call Package/freeswitch/Module,sofia,Sofia SIP,SIP module.,))
-$(eval $(call Package/freeswitch/Module,sonar,Sonar,This module measures the latency on an audio link by sending audible\naudio sonar pings.,))
 $(eval $(call Package/freeswitch/Module,spandsp,SpanDSP,This module implements SpanDSP fax. It includes DSP and codec\nfunctionality.,+libjpeg-turbo +liblzma +libtiff))
 $(eval $(call Package/freeswitch/Module,spy,User Spy,This module adds the ability to monitor the audio of a channel.,))
-$(eval $(call Package/freeswitch/Module,ssml,SSML,mod_ssml is a FreeSWITCH module that renders SSML into audio. This\nmodule requires a text-to-speech module for speech synthesis.,))
-$(eval $(call Package/freeswitch/Module,stress,Stress,This module attempts to detect voice stress on an audio channel.,))
 $(eval $(call Package/freeswitch/Module,syslog,Syslog logger,Logs FreeSWITCH output to the syslog.,))
-$(eval $(call Package/freeswitch/Module,theora,Theora passthrough,Theora video codec passthrough.,))
 $(eval $(call Package/freeswitch/Module,tone_stream,Tone stream,Tone generation stream.,))
 $(eval $(call Package/freeswitch/Module,translate,Number translation,This module implements number translation.,))
 $(eval $(call Package/freeswitch/Module,tts_commandline,TTS command-line,Run a command-line and play the output file.,))
@@ -1001,7 +919,6 @@ $(eval $(call Package/freeswitch/Module,xml_curl,XML cURL,Provides an XML cURL i
 $(eval $(call Package/freeswitch/Module,xml_ldap,XML LDAP,LDAP XML gateway.,+libopenldap))
 $(eval $(call Package/freeswitch/Module,xml_rpc,XML RPC,Allows using the webapi to control FreeSWITCH.,))
 $(eval $(call Package/freeswitch/Module,xml_scgi,XML SCGI,SCGI XML Gateway.,))
-$(eval $(call Package/freeswitch/Module,yaml,YAML,YAML language module.,+libyaml))
 $(eval $(call Package/freeswitch/Module,yuv,Raw YUV,Raw YUV I420 video codec support.,@FS_WITH_LIBYUV))
 
 ################################

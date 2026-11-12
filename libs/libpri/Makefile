@@ -8,12 +8,16 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libpri
-PKG_VERSION:=1.6.1
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://downloads.asterisk.org/pub/telephony/libpri/releases
-PKG_HASH:=d4d1a62766695455f1b616f5f7603458e6d23df787ebabc31ffda1c6298d0509
+PKG_SOURCE_DATE:=2023-08-16
+PKG_SOURCE_VERSION:=1f66bb8d4aeff4600342fc258e0b0bb5a42260a8
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-1f66bb8d4aef.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/asterisk/libpri/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=aa42747d60b6c5e39d93c79ad7d33a94d11aa7ab6f53b4cb78dbe49dbb16ab92
+PKG_BUILD_DIR:=$(BUILD_DIR)/libpri-1f66bb8d4aeff4600342fc258e0b0bb5a42260a8
+
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 
 PKG_INSTALL:=1

@@ -7,7 +7,8 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=oslec
-PKG_VERSION:=0.3.0
+PKG_VERSION:=20261113
+PKG_UPSTREAM_VERSION:=0.3.0
 PKG_RELEASE:=1
 
 PKG_LICENSE:=GPL-2.0-only

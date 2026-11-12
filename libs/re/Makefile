@@ -8,12 +8,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=re
-PKG_VERSION:=3.16.0
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/baresip/re/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=11b3215064b6ef5a11b0f4645d6d4834f8ba899d5b65c66477f9c4afbd32e1ed
+PKG_SOURCE_DATE:=2026-11-11
+PKG_SOURCE_VERSION:=7aac9f616c4984277287121df20fb2ae135b7fa0
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-7aac9f616c49.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/baresip/re/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=8ec9c58765bfafb026fbf7fc7cd235f66248ceafb3046338c7d4db3d1460be1f
+PKG_BUILD_DIR:=$(BUILD_DIR)/re-7aac9f616c4984277287121df20fb2ae135b7fa0
 
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=docs/COPYING
@@ -32,7 +35,7 @@ define Package/libre
   DEPENDS:=+libopenssl +zlib
   TITLE:=Generic library for real-time communications with async IO support
   URL:=https://github.com/baresip/re
-  ABI_VERSION:=2
+  ABI_VERSION:=46
 endef
 
 define Build/InstallDev

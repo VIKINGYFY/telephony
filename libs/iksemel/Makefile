@@ -8,12 +8,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=iksemel
-PKG_VERSION:=1.4
-PKG_RELEASE:=2
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/iksemel
-PKG_HASH:=458c1b8fb3349076a6cecf26c29db1d561315d84e16bfcfba419f327f502e244
+PKG_SOURCE_DATE:=2025-07-26
+PKG_SOURCE_VERSION:=03c0e84674d85a66c0bf945bda37df5b69df04d9
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-03c0e84674d8.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/meduketto/iksemel/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=9dfb73951eaaabf81f055f38fd8c801d22b14be97c4f264fe6e05d40ea9d64df
+PKG_BUILD_DIR:=$(BUILD_DIR)/iksemel-03c0e84674d85a66c0bf945bda37df5b69df04d9
 
 PKG_FIXUP:=autoreconf
 
@@ -24,6 +27,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Jiri Slachta <jiri@slachta.eu>
 
 include $(INCLUDE_DIR)/package.mk
+
+CONFIGURE_ARGS += --without-openssl --with-gnutls --disable-python
 
 define Package/libiksemel
   SUBMENU:=Telephony

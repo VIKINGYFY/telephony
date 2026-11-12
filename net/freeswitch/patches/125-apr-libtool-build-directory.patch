@@ -1,0 +1,15 @@
+Subject: [PATCH] apr: use the configured APR build directory for libtool
+
+APR defines top_blddir, while modern libtool substitutes top_builddir.
+
+--- a/libs/apr/build/apr_rules.mk.in
++++ b/libs/apr/build/apr_rules.mk.in
+@@ -35,7 +35,7 @@
+ RM=@RM@
+ AWK=@AWK@
+ SHELL=@SHELL@
+-LIBTOOL=@LIBTOOL@
++LIBTOOL=$(SHELL) $(top_blddir)/libtool
+ 
+ # compilation and linking flags that are supposed to be set only by the user.
+ # configure adds to them for tests, but we restore them at the end.

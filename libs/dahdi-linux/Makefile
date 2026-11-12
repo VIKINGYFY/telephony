@@ -9,12 +9,15 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=dahdi-linux
-PKG_VERSION:=3.4.0
-PKG_RELEASE:=3
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://github.com/asterisk/$(PKG_NAME)/releases/download/v$(PKG_VERSION)
-PKG_HASH:=b1344d61b86f68ae3fb774b76657216c6bf3cca89e04bfc6c93dbefccc88c654
+PKG_SOURCE_DATE:=2026-08-14
+PKG_SOURCE_VERSION:=276c914ea7d58bc2c19478f17835ed833e8f66d4
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-276c914ea7d5.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/asterisk/dahdi-linux/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=6991da49e4fde4b52a1e041c5f12f7617ffe6038b0fcd8359a99ac6c74fae43a
+PKG_BUILD_DIR:=$(BUILD_DIR)/dahdi-linux-276c914ea7d58bc2c19478f17835ed833e8f66d4
 
 PKG_LICENSE:=GPL-2.0
 PKG_LICENSE_FILES:=LICENSE
@@ -78,7 +81,6 @@ define KernelPackage/dahdi-dummy/description
   This package contains the dummy DAHDI driver providing only DAHDI timing
   without any real telephony hardware.
 endef
-
 
 define Build/Configure
 endef

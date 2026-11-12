@@ -8,13 +8,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=asterisk-chan-dongle
-
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/wdoekes/asterisk-chan-dongle.git
-PKG_SOURCE_VERSION:=503dba87d726854b74b49e70679e64e6e86d5812
-PKG_SOURCE_DATE=2022-11-04
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
-PKG_MIRROR_HASH:=3cd8ea6e641a7623ba06000832ec5079e08f6f5eb234a3270710856fa0a37609
+
+PKG_SOURCE_DATE:=2026-09-19
+PKG_SOURCE_VERSION:=7db8e75bc2b7c81b173e1bb465e376e64a70319a
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-7db8e75bc2b7.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/wdoekes/asterisk-chan-dongle/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=2eeef1b3d1e7ffb1fbe1c36affef0c5a794ed2be5b477c1313f922871c005eab
+PKG_BUILD_DIR:=$(BUILD_DIR)/asterisk-chan-dongle-7db8e75bc2b7c81b173e1bb465e376e64a70319a
 
 PKG_FIXUP:=autoreconf
 

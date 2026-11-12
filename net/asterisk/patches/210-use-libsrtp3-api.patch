@@ -1,0 +1,460 @@
+Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
+
+--- a/configure.ac
++++ b/configure.ac
+@@ -2725,16 +2725,16 @@
+ AC_CHECK_LIB([crypt], [crypt_r],
+     [AC_DEFINE([HAVE_CRYPT_R], [1], [Define to 1 if you have the 'crypt_r' function.])])
+ 
+-AST_EXT_LIB_CHECK([SRTP], [srtp2], [srtp_init], [srtp2/srtp.h], [], [], [2])
+-AST_EXT_LIB_CHECK_SHARED([SRTP], [srtp2], [srtp_init], [srtp2/srtp.h], [], [], [], [
++AST_EXT_LIB_CHECK([SRTP], [srtp3], [srtp_init], [srtp3/srtp.h], [], [], [3])
++AST_EXT_LIB_CHECK_SHARED([SRTP], [srtp3], [srtp_init], [srtp3/srtp.h], [], [], [], [
+     AC_MSG_WARN([***])
+-    AC_MSG_WARN([*** libsrtp2 could not be linked as a shared object.])
+-    AC_MSG_WARN([*** Try compiling libsrtp2 manually. Configure libsrtp2])
++    AC_MSG_WARN([*** libsrtp3 could not be linked as a shared object.])
++    AC_MSG_WARN([*** Try compiling libsrtp3 manually. Configure libsrtp3])
+     AC_MSG_WARN([*** with ./configure --prefix=/usr replacing /usr with])
+     AC_MSG_WARN([*** the prefix of your choice, and then make with])
+-    AC_MSG_WARN([*** 'make libsrtp2.so'])
++    AC_MSG_WARN([*** 'make libsrtp3.so'])
+     AC_MSG_WARN([***])
+-    AC_MSG_WARN([*** After re-installing libsrtp2, re-run the Asterisk])
++    AC_MSG_WARN([*** After re-installing libsrtp3, re-run the Asterisk])
+     AC_MSG_WARN([*** configure script.])
+     AC_MSG_WARN([***])
+     AC_MSG_WARN([*** If you do not need SRTP support re-run configure])
+@@ -2744,17 +2744,17 @@
+ 
+ if test "x$PBX_SRTP" = x1;
+ then
+-    AST_EXT_LIB_CHECK([SRTP_256], [srtp2], [srtp_crypto_policy_set_aes_cm_256_hmac_sha1_80])
+-    AST_EXT_LIB_CHECK([SRTP_192], [srtp2], [srtp_crypto_policy_set_aes_cm_192_hmac_sha1_80])
+-    AST_EXT_LIB_CHECK([SRTP_GCM], [srtp2], [srtp_crypto_policy_set_aes_gcm_128_8_auth])
+-    AST_EXT_LIB_CHECK([SRTP_SHUTDOWN], [srtp2], [srtp_shutdown], [srtp2/srtp.h])
+-    AST_EXT_LIB_CHECK([SRTP_GET_VERSION], [srtp2], [srtp_get_version_string], [srtp2/srtp.h])
+-
+-    # libsrtp2 removed support for PRNG, so we require OpenSSL
++    AST_EXT_LIB_CHECK([SRTP_256], [srtp3], [srtp_crypto_policy_set_aes_cm_256_hmac_sha1_80])
++    AST_EXT_LIB_CHECK([SRTP_192], [srtp3], [srtp_crypto_policy_set_aes_cm_192_hmac_sha1_80])
++    AST_EXT_LIB_CHECK([SRTP_GCM], [srtp3], [srtp_policy_set_profile])
++    AST_EXT_LIB_CHECK([SRTP_SHUTDOWN], [srtp3], [srtp_shutdown], [srtp3/srtp.h])
++    AST_EXT_LIB_CHECK([SRTP_GET_VERSION], [srtp3], [srtp_get_version_string], [srtp3/srtp.h])
++
++    # libsrtp3 removed support for PRNG, so we require OpenSSL
+     if test "x$PBX_OPENSSL" != x1;
+     then
+         AC_MSG_WARN([***])
+-        AC_MSG_WARN([*** OpenSSL required when using libsrtp2, checking for libsrtp instead.])
++        AC_MSG_WARN([*** OpenSSL required when using libsrtp3, checking for libsrtp instead.])
+         AC_MSG_WARN([***])
+ 	PBX_SRTP=0
+     fi
+--- a/res/res_srtp.c
++++ b/res/res_srtp.c
+@@ -68,7 +68,7 @@
+ #include <math.h>                       /* for pow */
+ 
+ #if HAVE_SRTP_VERSION > 1
+-# include <srtp2/srtp.h>
++# include <srtp3/srtp.h>
+ # include "srtp/srtp_compat.h"
+ # include <openssl/rand.h>
+ #else
+@@ -102,6 +102,9 @@
+ 
+ struct ast_srtp_policy {
+ 	srtp_policy_t sp;
++	srtp_ssrc_t ssrc;
++	unsigned char *key;
++	size_t key_len;
+ };
+ 
+ /*! Tracks whether or not we've initialized the libsrtp library */
+@@ -190,26 +193,20 @@
+ {
+ 	const struct ast_srtp_policy *policy = obj;
+ 
+-	return policy->sp.ssrc.type == ssrc_specific ? policy->sp.ssrc.value : policy->sp.ssrc.type;
++	return policy->ssrc.type == ssrc_specific ? policy->ssrc.value : policy->ssrc.type;
+ }
+ 
+ static int policy_cmp_fn(void *obj, void *arg, int flags)
+ {
+ 	const struct ast_srtp_policy *one = obj, *two = arg;
+ 
+-	return one->sp.ssrc.type == two->sp.ssrc.type && one->sp.ssrc.value == two->sp.ssrc.value;
+-}
+-
+-static struct ast_srtp_policy *find_policy(struct ast_srtp *srtp, const srtp_policy_t *policy, int flags)
+-{
+-	struct ast_srtp_policy tmp = {
+-		.sp = {
+-			.ssrc.type = policy->ssrc.type,
+-			.ssrc.value = policy->ssrc.value,
+-		},
+-	};
+-
+-	return ao2_t_find(srtp->policies, &tmp, flags, "Looking for policy");
++	return one->ssrc.type == two->ssrc.type && one->ssrc.value == two->ssrc.value;
++}
++
++static struct ast_srtp_policy *find_policy(struct ast_srtp *srtp, const srtp_ssrc_t *ssrc, int flags)
++{
++    struct ast_srtp_policy tmp = { .ssrc = *ssrc };
++    return ao2_t_find(srtp->policies, &tmp, flags, "Looking for policy");
+ }
+ 
+ static struct ast_srtp *res_srtp_new(void)
+@@ -258,32 +255,30 @@
+ 		unsigned long ssrc, int inbound)
+ {
+ 	if (ssrc) {
+-		policy->sp.ssrc.type = ssrc_specific;
+-		policy->sp.ssrc.value = ssrc;
++		policy->ssrc.type = ssrc_specific;
++		policy->ssrc.value = ssrc;
+ 	} else {
+-		policy->sp.ssrc.type = inbound ? ssrc_any_inbound : ssrc_any_outbound;
+-	}
++		policy->ssrc.type = inbound ? ssrc_any_inbound : ssrc_any_outbound;
++	}
++	srtp_policy_set_ssrc(policy->sp, policy->ssrc);
+ }
+ 
+ static void policy_destructor(void *obj)
+ {
+-	struct ast_srtp_policy *policy = obj;
+-
+-	if (policy->sp.key) {
+-		ast_free(policy->sp.key);
+-		policy->sp.key = NULL;
+-	}
+-}
+-
+-static struct ast_srtp_policy *ast_srtp_policy_alloc()
+-{
+-	struct ast_srtp_policy *tmp;
+-
+-	if (!(tmp = ao2_t_alloc(sizeof(*tmp), policy_destructor, "Allocating policy"))) {
+-		ast_log(LOG_ERROR, "Unable to allocate memory for srtp_policy\n");
+-	}
+-
+-	return tmp;
++    struct ast_srtp_policy *policy = obj;
++    srtp_policy_destroy(policy->sp);
++    ast_free(policy->key);
++}
++
++static struct ast_srtp_policy *ast_srtp_policy_alloc(void)
++{
++    struct ast_srtp_policy *tmp;
++    tmp = ao2_t_alloc(sizeof(*tmp), policy_destructor, "Allocating policy");
++    if (tmp && srtp_policy_create(&tmp->sp) != srtp_err_status_ok) {
++        ao2_t_ref(tmp, -1, "Policy allocation failed");
++        tmp = NULL;
++    }
++    return tmp;
+ }
+ 
+ static void ast_srtp_policy_destroy(struct ast_srtp_policy *policy)
+@@ -291,85 +286,79 @@
+ 	ao2_t_ref(policy, -1, "Destroying policy");
+ }
+ 
+-static int policy_set_suite(crypto_policy_t *p, enum ast_srtp_suite suite)
+-{
+-	switch (suite) {
+-	case AST_AES_CM_128_HMAC_SHA1_80:
+-		crypto_policy_set_aes_cm_128_hmac_sha1_80(p);
+-		return 0;
+-
+-	case AST_AES_CM_128_HMAC_SHA1_32:
+-		crypto_policy_set_aes_cm_128_hmac_sha1_32(p);
+-		return 0;
+-
+-#if defined(HAVE_SRTP_192) && defined(ENABLE_SRTP_AES_192)
+-	case AST_AES_CM_192_HMAC_SHA1_80:
+-		crypto_policy_set_aes_cm_192_hmac_sha1_80(p);
+-		return 0;
+-
+-	case AST_AES_CM_192_HMAC_SHA1_32:
+-		crypto_policy_set_aes_cm_192_hmac_sha1_32(p);
+-		return 0;
+-#endif
+-#if defined(HAVE_SRTP_256) && defined(ENABLE_SRTP_AES_256)
+-	case AST_AES_CM_256_HMAC_SHA1_80:
+-		crypto_policy_set_aes_cm_256_hmac_sha1_80(p);
+-		return 0;
+-
+-	case AST_AES_CM_256_HMAC_SHA1_32:
+-		crypto_policy_set_aes_cm_256_hmac_sha1_32(p);
+-		return 0;
+-#endif
+-#if defined(HAVE_SRTP_GCM) && defined(ENABLE_SRTP_AES_GCM)
+-	case AST_AES_GCM_128:
+-		crypto_policy_set_aes_gcm_128_16_auth(p);
+-		return 0;
+-
+-	case AST_AES_GCM_128_8:
+-		crypto_policy_set_aes_gcm_128_8_auth(p);
+-		return 0;
+-#endif
+-#if defined(HAVE_SRTP_GCM) && defined(ENABLE_SRTP_AES_GCM) && defined(ENABLE_SRTP_AES_256)
+-	case AST_AES_GCM_256:
+-		crypto_policy_set_aes_gcm_256_16_auth(p);
+-		return 0;
+-
+-	case AST_AES_GCM_256_8:
+-		crypto_policy_set_aes_gcm_256_8_auth(p);
+-		return 0;
+-#endif
+-
+-	default:
+-		ast_log(LOG_ERROR, "Invalid crypto suite: %u\n", suite);
+-		return -1;
+-	}
++static int policy_apply_key(struct ast_srtp_policy *policy)
++{
++    srtp_profile_t profile;
++    size_t key_len, salt_len;
++    if (!policy->key || srtp_policy_get_profile(policy->sp, &profile) != srtp_err_status_ok ||
++        profile == srtp_profile_reserved) {
++        return 0;
++    }
++    key_len = srtp_profile_get_master_key_length(profile);
++    salt_len = srtp_profile_get_master_salt_length(profile);
++    if (policy->key_len != key_len + salt_len) {
++        return -1;
++    }
++    srtp_policy_remove_keys(policy->sp);
++    return srtp_policy_add_key(policy->sp, policy->key, key_len,
++        policy->key + key_len, salt_len, NULL, 0) == srtp_err_status_ok ? 0 : -1;
+ }
+ 
+ static int ast_srtp_policy_set_suite(struct ast_srtp_policy *policy, enum ast_srtp_suite suite)
+ {
+-	return policy_set_suite(&policy->sp.rtp, suite) | policy_set_suite(&policy->sp.rtcp, suite);
+-}
+-
+-static int ast_srtp_policy_set_master_key(struct ast_srtp_policy *policy, const unsigned char *key, size_t key_len, const unsigned char *salt, size_t salt_len)
+-{
+-	size_t size = key_len + salt_len;
+-	unsigned char *master_key;
+-
+-	if (policy->sp.key) {
+-		ast_free(policy->sp.key);
+-		policy->sp.key = NULL;
+-	}
+-
+-	if (!(master_key = ast_calloc(1, size))) {
+-		return -1;
+-	}
+-
+-	memcpy(master_key, key, key_len);
+-	memcpy(master_key + key_len, salt, salt_len);
+-
+-	policy->sp.key = master_key;
+-
+-	return 0;
++    srtp_profile_t profile;
++    size_t tag_len;
++    switch (suite) {
++    case AST_AES_CM_128_HMAC_SHA1_80:
++        profile = srtp_profile_aes128_cm_sha1_80; tag_len = 10; break;
++    case AST_AES_CM_128_HMAC_SHA1_32:
++        profile = srtp_profile_aes128_cm_sha1_32; tag_len = 4; break;
++    case AST_AES_CM_192_HMAC_SHA1_80:
++        profile = srtp_profile_aes192_cm_sha1_80; tag_len = 10; break;
++    case AST_AES_CM_192_HMAC_SHA1_32:
++        profile = srtp_profile_aes192_cm_sha1_32; tag_len = 4; break;
++    case AST_AES_CM_256_HMAC_SHA1_80:
++        profile = srtp_profile_aes256_cm_sha1_80; tag_len = 10; break;
++    case AST_AES_CM_256_HMAC_SHA1_32:
++        profile = srtp_profile_aes256_cm_sha1_32; tag_len = 4; break;
++    case AST_AES_GCM_128:
++        profile = srtp_profile_aead_aes_128_gcm; tag_len = 16; break;
++    case AST_AES_GCM_128_8:
++        profile = srtp_profile_aead_aes_128_gcm; tag_len = 8; break;
++    case AST_AES_GCM_256:
++        profile = srtp_profile_aead_aes_256_gcm; tag_len = 16; break;
++    case AST_AES_GCM_256_8:
++        profile = srtp_profile_aead_aes_256_gcm; tag_len = 8; break;
++    default:
++        return -1;
++    }
++    if (srtp_policy_set_profile(policy->sp, profile) != srtp_err_status_ok ||
++        srtp_policy_set_auth_tag_lengths(policy->sp, tag_len, tag_len) != srtp_err_status_ok) {
++        return -1;
++    }
++    return policy_apply_key(policy);
++}
++
++static int ast_srtp_policy_set_master_key(struct ast_srtp_policy *policy,
++    const unsigned char *key, size_t key_len, const unsigned char *salt, size_t salt_len)
++{
++    size_t size;
++    unsigned char *master_key;
++    if (key_len > SRTP_MAX_KEY_LEN || salt_len > SRTP_MAX_KEY_LEN - key_len) {
++        return -1;
++    }
++    size = key_len + salt_len;
++    if (!size || !(master_key = ast_calloc(1, size))) {
++        return -1;
++    }
++    memcpy(master_key, key, key_len);
++    if (salt_len) {
++        memcpy(master_key + key_len, salt, salt_len);
++    }
++    ast_free(policy->key);
++    policy->key = master_key;
++    policy->key_len = size;
++    return policy_apply_key(policy);
+ }
+ 
+ static int ast_srtp_get_random(unsigned char *key, size_t len)
+@@ -409,7 +398,17 @@
+ 	}
+ 
+ 	for (i = 0; i < 2; i++) {
+-		res = rtcp ? srtp_unprotect_rtcp(srtp->session, buf, len) : srtp_unprotect(srtp->session, buf, len);
++        size_t output_len;
++        if (*len < 0) {
++            errno = EINVAL;
++            return -1;
++        }
++        output_len = *len;
++        res = rtcp ? srtp_unprotect_rtcp(srtp->session, buf, *len, buf, &output_len)
++            : srtp_unprotect(srtp->session, buf, *len, buf, &output_len);
++        if (res == srtp_err_status_ok) {
++            *len = output_len;
++        }
+ 		if (res != err_status_no_ctx) {
+ 			break;
+ 		}
+@@ -447,7 +446,7 @@
+ 
+ 			ast_debug(5, "SRTP try to re-create\n");
+ 			if (policy) {
+-				int res_srtp_create = srtp_create(&srtp->session, &policy->sp);
++				int res_srtp_create = srtp_create(&srtp->session, policy->sp);
+ 				if (res_srtp_create == err_status_ok) {
+ 					ast_debug(5, "SRTP re-created with first policy\n");
+ 					ao2_t_ref(policy, -1, "Unreffing first policy for re-creating srtp session");
+@@ -457,7 +456,7 @@
+ 						ast_debug(5, "Add all the other %d policies\n",
+ 							policies_count - 1);
+ 						while ((policy = ao2_iterator_next(&it))) {
+-							srtp_add_stream(srtp->session, &policy->sp);
++							srtp_stream_add(srtp->session, policy->sp);
+ 							ao2_t_ref(policy, -1, "Unreffing n-th policy for re-creating srtp session");
+ 						}
+ 					}
+@@ -515,6 +514,7 @@
+ {
+ 	int res;
+ 	unsigned char *localbuf;
++	size_t output_len;
+ 
+ 	if (!srtp->session) {
+ 		ast_log(LOG_ERROR, "SRTP protect %s - missing session\n", rtcp ? "rtcp" : "rtp");
+@@ -522,7 +522,7 @@
+ 		return -1;
+ 	}
+ 
+-	if ((*len + SRTP_MAX_TRAILER_LEN) > sizeof(srtp->buf)) {
++	if (*len < 0 || (size_t)*len > sizeof(srtp->buf) - SRTP_MAX_SRTCP_TRAILER_LEN) {
+ 		return -1;
+ 	}
+ 
+@@ -530,12 +530,16 @@
+ 
+ 	memcpy(localbuf, *buf, *len);
+ 
+-	if ((res = rtcp ? srtp_protect_rtcp(srtp->session, localbuf, len) : srtp_protect(srtp->session, localbuf, len)) != err_status_ok && res != err_status_replay_fail) {
++    output_len = sizeof(srtp->buf);
++    res = rtcp ? srtp_protect_rtcp(srtp->session, localbuf, *len, localbuf, &output_len, 0)
++        : srtp_protect(srtp->session, localbuf, *len, localbuf, &output_len, 0);
++    if (res != err_status_ok && res != err_status_replay_fail) {
+ 		ast_log(LOG_WARNING, "SRTP protect: %s\n", srtp_errstr(res));
+ 		return -1;
+ 	}
+ 
+ 	*buf = localbuf;
++	*len = output_len;
+ 	return *len;
+ }
+ 
+@@ -550,7 +554,7 @@
+ 	ast_module_ref(ast_module_info->self);
+ 
+ 	/* Any failures after this point can use ast_srtp_destroy to destroy the instance */
+-	status = srtp_create(&temp->session, &policy->sp);
++	status = srtp_create(&temp->session, policy->sp);
+ 	if (status != err_status_ok) {
+ 		/* Session either wasn't created or was created and dealloced. */
+ 		temp->session = NULL;
+@@ -603,14 +607,14 @@
+ 	struct ast_srtp_policy *match;
+ 
+ 	/* For existing streams, replace if its an SSRC stream, or bail if its a wildcard */
+-	if ((match = find_policy(srtp, &policy->sp, OBJ_POINTER))) {
+-		if (policy->sp.ssrc.type != ssrc_specific) {
++	if ((match = find_policy(srtp, &policy->ssrc, OBJ_POINTER))) {
++		if (policy->ssrc.type != ssrc_specific) {
+ 			ast_log(AST_LOG_WARNING, "Cannot replace an existing wildcard policy\n");
+ 			ao2_t_ref(match, -1, "Unreffing already existing policy");
+ 			return -1;
+ 		} else {
+-			if (srtp_remove_stream(srtp->session, match->sp.ssrc.value) != err_status_ok) {
+-				ast_log(AST_LOG_WARNING, "Failed to remove SRTP stream for SSRC %u\n", match->sp.ssrc.value);
++			if (srtp_stream_remove(srtp->session, match->ssrc.value) != err_status_ok) {
++				ast_log(AST_LOG_WARNING, "Failed to remove SRTP stream for SSRC %u\n", match->ssrc.value);
+ 			}
+ 			ao2_t_unlink(srtp->policies, match, "Remove existing match policy");
+ 			ao2_t_ref(match, -1, "Unreffing already existing policy");
+@@ -618,12 +622,12 @@
+ 	}
+ 
+ 	ast_debug(3, "Adding new policy for %s %u\n",
+-		policy->sp.ssrc.type == ssrc_specific ? "SSRC" : "type",
+-		policy->sp.ssrc.type == ssrc_specific ? policy->sp.ssrc.value : policy->sp.ssrc.type);
+-	if (srtp_add_stream(srtp->session, &policy->sp) != err_status_ok) {
++		policy->ssrc.type == ssrc_specific ? "SSRC" : "type",
++		policy->ssrc.type == ssrc_specific ? policy->ssrc.value : policy->ssrc.type);
++	if (srtp_stream_add(srtp->session, policy->sp) != err_status_ok) {
+ 		ast_log(AST_LOG_WARNING, "Failed to add SRTP stream for %s %u\n",
+-			policy->sp.ssrc.type == ssrc_specific ? "SSRC" : "type",
+-			policy->sp.ssrc.type == ssrc_specific ? policy->sp.ssrc.value : policy->sp.ssrc.type);
++			policy->ssrc.type == ssrc_specific ? "SSRC" : "type",
++			policy->ssrc.type == ssrc_specific ? policy->ssrc.value : policy->ssrc.type);
+ 		return -1;
+ 	}
+ 
+@@ -635,20 +639,18 @@
+ static int ast_srtp_change_source(struct ast_srtp *srtp, unsigned int from_ssrc, unsigned int to_ssrc)
+ {
+ 	struct ast_srtp_policy *match;
+-	struct srtp_policy_t sp = {
+-		.ssrc.type = ssrc_specific,
+-		.ssrc.value = from_ssrc,
+-	};
++	srtp_ssrc_t ssrc = { .type = ssrc_specific, .value = from_ssrc };
+ 	err_status_t status;
+ 
+ 	/* If we find a match, return and unlink it from the container so we
+ 	 * can change the SSRC (which is part of the hash) and then have
+ 	 * ast_srtp_add_stream link it back in if all is well */
+-	if ((match = find_policy(srtp, &sp, OBJ_POINTER | OBJ_UNLINK))) {
+-		match->sp.ssrc.value = to_ssrc;
++	if ((match = find_policy(srtp, &ssrc, OBJ_POINTER | OBJ_UNLINK))) {
++		match->ssrc.value = to_ssrc;
++		srtp_policy_set_ssrc(match->sp, match->ssrc);
+ 		if (ast_srtp_add_stream(srtp, match)) {
+ 			ast_log(LOG_WARNING, "Couldn't add stream\n");
+-		} else if ((status = srtp_remove_stream(srtp->session, from_ssrc))) {
++		} else if ((status = srtp_stream_remove(srtp->session, from_ssrc))) {
+ 			ast_debug(3, "Couldn't remove stream (%u)\n", status);
+ 		}
+ 		ao2_t_ref(match, -1, "Unreffing found policy in change_source");

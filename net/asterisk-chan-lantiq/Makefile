@@ -8,13 +8,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=asterisk-chan-lantiq
-PKG_RELEASE:=4
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
 
-PKG_SOURCE_URL:=https://github.com/kochstefan/asterisk_channel_lantiq.git
-PKG_SOURCE_VERSION:=2f029ec8778420538c8151c6aceba0f7b44b07c9
 PKG_SOURCE_DATE:=2021-09-11
-PKG_MIRROR_HASH:=9691624fb3465fb6af4f5d391dc4c0fc99dbb095e29cbef0574cf5838fb27053
-PKG_SOURCE_PROTO:=git
+PKG_SOURCE_VERSION:=2f029ec8778420538c8151c6aceba0f7b44b07c9
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-2f029ec87784.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/kochstefan/asterisk_channel_lantiq/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=de585433ce47ea784e4ce1787f7a3700f1d93eac857570175cd964ca4cbb9d96
+PKG_BUILD_DIR:=$(BUILD_DIR)/asterisk_channel_lantiq-2f029ec8778420538c8151c6aceba0f7b44b07c9
 
 PKG_LICENSE:=GPL-2.0
 

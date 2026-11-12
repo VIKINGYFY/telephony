@@ -8,13 +8,16 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=asterisk
-PKG_VERSION:=23.2.2
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
-PKG_CPE_ID:=cpe:/a:sangoma:asterisk
 
-PKG_SOURCE:=asterisk-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://downloads.asterisk.org/pub/telephony/asterisk/releases
-PKG_HASH:=dfba245e993d500a4a04a7e859e5e60d9623e769b403919254a140ec1d52aa71
+PKG_SOURCE_DATE:=2026-11-05
+PKG_SOURCE_VERSION:=7dc7542a950cc64f2838bc0afd372d9263584e99
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-7dc7542a950c.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/asterisk/asterisk/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=7df3d443b2d18db1609444a9df36aca85d2ac4796cdf5b228ee251e39cc1dd71
+PKG_BUILD_DIR:=$(BUILD_DIR)/asterisk-7dc7542a950cc64f2838bc0afd372d9263584e99
+PKG_CPE_ID:=cpe:/a:sangoma:asterisk
 
 PKG_BUILD_DEPENDS:=libxml2/host
 
@@ -1033,7 +1036,7 @@ $(eval $(call BuildAsteriskModule,res-sorcery,Sorcery data layer,Sorcery backend
 $(eval $(call BuildAsteriskModule,res-sorcery-memory-cache,Sorcery memory cache object wizard,Sorcery memory cache object wizard.,,,res_sorcery_memory_cache,,))
 $(eval $(call BuildAsteriskModule,res-speech,Speech Recognition API,Generic speech recognition API.,,,res_speech,,))
 $(eval $(call BuildAsteriskModule,res-speech-aeap,AEAP Speech Engine,AEAP Speech Engine support.,+asterisk-res-aeap +asterisk-res-speech,,res_speech_aeap,,))
-$(eval $(call BuildAsteriskModule,res-srtp,SRTP Support,Secure RTP.,+libsrtp2,,res_srtp,,))
+$(eval $(call BuildAsteriskModule,res-srtp,SRTP Support,Secure RTP.,+libsrtp3,,res_srtp,,))
 $(eval $(call BuildAsteriskModule,res-stasis,Stasis application,Stasis application support.,,,res_stasis,,))
 $(eval $(call BuildAsteriskModule,res-stasis-answer,Stasis application answer,Stasis application answer support.,+$(PKG_NAME)-res-stasis,,res_stasis_answer,,))
 $(eval $(call BuildAsteriskModule,res-stasis-device-state,Stasis application device state,Stasis application device state support.,+$(PKG_NAME)-res-stasis,,res_stasis_device_state,,))

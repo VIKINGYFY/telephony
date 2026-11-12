@@ -8,17 +8,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gsmlib
-PKG_VERSION:=1.10.20140304
-PKG_RELEASE:=6
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
-PKG_SOURCE_URL:=https://github.com/vbouchaud/gsmlib.git
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_VERSION)
+PKG_SOURCE_DATE:=2014-03-04
 PKG_SOURCE_VERSION:=cd5442de07cfe052316ede58640ef81b20627276
-PKG_MIRROR_HASH:=a48dadae9606d38ec7c18caca5b2590b62c0e9dbcb3a18ea4100d8d5a80e98a6
-
-PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-cd5442de07cf.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/vbouchaud/gsmlib/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=cd2a90efda9594bcc2c619ec76c060d003221c3dab201c9804139f12d087b2c4
+PKG_BUILD_DIR:=$(BUILD_DIR)/gsmlib-cd5442de07cfe052316ede58640ef81b20627276
 
 # Need Makefile.in.in from gettext-full/host and po.m4 from gettext-full
 PKG_BUILD_DEPENDS:=gettext-full/host gettext-full

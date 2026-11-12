@@ -6,14 +6,16 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=freetdm
-PKG_RELEASE:=3
-PKG_MAINTAINER:=
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
 
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/freeswitch/freetdm.git
 PKG_SOURCE_DATE:=2021-08-30
 PKG_SOURCE_VERSION:=8918ee1c3637cad0f9d41a402d26d3aa076fc202
-PKG_MIRROR_HASH:=fd7e658f27bcca67fceeacd72e61bdbb6bea784df2def3ca2659a28ce2079e7b
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-8918ee1c3637.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/freeswitch/freetdm/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=0c0463d7b6d5e43e4178fea73030259f34697fe087fdde56ffee037beafabb5d
+PKG_BUILD_DIR:=$(BUILD_DIR)/freetdm-8918ee1c3637cad0f9d41a402d26d3aa076fc202
+PKG_MAINTAINER:=
 
 PKG_FIXUP:=autoreconf
 

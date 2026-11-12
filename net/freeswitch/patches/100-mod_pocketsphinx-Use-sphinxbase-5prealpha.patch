@@ -11,19 +11,6 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
  src/mod/asr_tts/mod_pocketsphinx/Makefile.am | 3 +-
  2 files changed, 5 insertions(+), 5 deletions(-)
 
---- a/debian/util.sh
-+++ b/debian/util.sh
-@@ -100,8 +100,8 @@ getlib () {
- 
- getlibs () {
-   # get pinned libraries
--  getlib http://files.freeswitch.org/downloads/libs/sphinxbase-0.8.tar.gz
--  getlib http://files.freeswitch.org/downloads/libs/pocketsphinx-0.8.tar.gz
-+  getlib http://files.freeswitch.org/downloads/libs/sphinxbase-5prealpha.tar.gz
-+  getlib http://files.freeswitch.org/downloads/libs/pocketsphinx-5prealpha.tar.gz
-   getlib http://files.freeswitch.org/downloads/libs/communicator_semi_6000_20080321.tar.gz
-   #getlib http://download.zeromq.org/zeromq-2.1.9.tar.gz \
-   #  || getlib http://download.zeromq.org/historic/zeromq-2.1.9.tar.gz
 --- a/src/mod/asr_tts/mod_pocketsphinx/Makefile.am
 +++ b/src/mod/asr_tts/mod_pocketsphinx/Makefile.am
 @@ -1,10 +1,10 @@

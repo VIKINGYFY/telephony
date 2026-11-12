@@ -1,0 +1,21 @@
+Subject: [PATCH] configure: read AC_ARG_WITH values for TLS backends
+
+Using enableval ignores --with-gnutls and silently disables TLS.
+
+--- a/configure.ac
++++ b/configure.ac
+@@ -56,12 +56,12 @@
+ dnl Options for overriding TLS checks
+ AC_ARG_WITH([openssl],
+   AS_HELP_STRING([--without-openssl],[disable checking for openssl]),
+-  [with_openssl=$enableval],
++  [with_openssl=$withval],
+   [with_openssl=yes]
+ )
+ AC_ARG_WITH([gnutls],
+   AS_HELP_STRING([--without-gnutls],[disable checking for GNU TLS]),
+-  [with_gnutls=$enableval],
++  [with_gnutls=$withval],
+   [with_gnutls=yes]
+ )
+ 

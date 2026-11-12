@@ -8,12 +8,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=sipp
-PKG_VERSION:=3.7.5
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://github.com/SIPp/sipp/releases/download/v$(PKG_VERSION)
-PKG_HASH:=0d202f562fcc9f5aee578d5e9383fb321a69e1b04f1785757eccfba2fc5eeefe
+PKG_SOURCE_DATE:=2026-11-02
+PKG_SOURCE_VERSION:=295e258524e721c466462095212f2434c33e46b9
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-295e258524e7.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/SIPp/sipp/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=aa60969d55bed231d1c78df72045f5a09227d5f45f3039a4e92e5a6dd9ddbd77
+PKG_BUILD_DIR:=$(BUILD_DIR)/sipp-295e258524e721c466462095212f2434c33e46b9
 
 PKG_LICENSE:=GPL-2.0+ BSD-3-Clause Zlib
 PKG_LICENSE_FILES:=LICENSE.txt
@@ -23,11 +26,30 @@ include $(INCLUDE_DIR)/cmake.mk
 
 CMAKE_INSTALL:=1
 
+PUGIXML_SOURCE_VERSION:=c8033ce9d039e7f9d134877c363397b3cfe20816
+
+define Download/pugixml
+  FILE:=pugixml-$(PUGIXML_SOURCE_VERSION).tar.gz
+  URL:=https://codeload.github.com/zeux/pugixml/tar.gz/$(PUGIXML_SOURCE_VERSION)?
+  HASH:=4ae8941bc2c19e176c13153e5f53cefa8498aacab0063823b1efdebc719797d9
+endef
+
+$(eval $(call Download,pugixml))
+
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(SED) 's/@VERSION@/$(PKG_VERSION)-r$(PKG_RELEASE)-$(PKG_SOURCE_VERSION)/g' \
+		$(PKG_BUILD_DIR)/include/version.h.in
+	$(CP) $(PKG_BUILD_DIR)/include/version.h.in $(PKG_BUILD_DIR)/include/version.h
+	$(TAR) -C $(PKG_BUILD_DIR)/third_party/pugixml --strip-components=1 \
+		-xf $(DL_DIR)/pugixml-$(PUGIXML_SOURCE_VERSION).tar.gz
+endef
+
 define Package/sipp
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=Telephony
-  DEPENDS:=+libstdcpp +libncurses +libpcap +libpthread
+  DEPENDS:=+libstdcpp +libncurses +libpcap +libpthread +libopenssl
   TITLE:=test tool / traffic generator for the SIP protocol
   URL:=http://sipp.sourceforge.net/
 endef
@@ -44,10 +66,11 @@ TARGET_CFLAGS += $(TARGET_CPPFLAGS)
 
 # Use "common" options, see build.sh (we don't have gsl though)
 CMAKE_OPTIONS += \
-	-DUSE_GSL= \
-	-DUSE_PCAP=1 \
-	-DUSE_SCTP= \
-	-DUSE_SSL=
+	-DUSE_GSL=OFF \
+	-DUSE_PCAP=ON \
+	-DUSE_SCTP=OFF \
+	-DUSE_LUA=OFF \
+	-DUSE_SYSTEM_PUGIXML=OFF
 
 define Package/sipp/install
 	$(INSTALL_DIR) $(1)/usr/bin

@@ -13,6 +13,6 @@
  Requires:
  Version: @VERSION@
 -Libs: -L${libdir} -lspandsp
-+Libs: -L${libdir} -l:libspandsp.so.3
++Libs: -L${libdir} -l:libspandsp.so.4
  Libs.private: -ltiff -lm
  Cflags: -I${includedir}

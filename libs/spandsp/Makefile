@@ -8,15 +8,19 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=spandsp
-PKG_VERSION:=0.0.6
-PKG_RELEASE:=4
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://www.soft-switch.org/downloads/spandsp
-PKG_HASH:=cc053ac67e8ac4bb992f258fd94f275a7872df959f6a87763965feabfdcc9465
+PKG_SOURCE_DATE:=2026-07-31
+PKG_SOURCE_VERSION:=8f1e1646bdec99eac5fd2cd92c35563f736b9b89
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-8f1e1646bdec.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/freeswitch/spandsp/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=1cb9a0ee3a68a20e84db9702cb82ac643b27e15820e74eb5a69511952dfa27b2
+PKG_BUILD_DIR:=$(BUILD_DIR)/spandsp-8f1e1646bdec99eac5fd2cd92c35563f736b9b89
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
+PKG_BUILD_DEPENDS:=tiff/host
 PKG_FIXUP:=autoreconf
 
 PKG_LICENSE:=LGPL-2.1 GPL-2.0
@@ -30,8 +34,13 @@ define Package/libspandsp
   SECTION:=libs
   CATEGORY:=Libraries
   TITLE:=spandsp library
-  DEPENDS:=+libtiff
+  DEPENDS:=+libjpeg-turbo +libtiff
+  ABI_VERSION:=4
 endef
+
+CONFIGURE_VARS += \
+	CC_FOR_BUILD="$(HOSTCC)" \
+	CPPFLAGS_FOR_BUILD="$(HOST_CPPFLAGS)"
 
 define Build/InstallDev
 	$(INSTALL_DIR) $(1)/usr/lib

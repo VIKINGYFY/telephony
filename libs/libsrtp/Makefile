@@ -8,13 +8,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libsrtp
-PKG_VERSION:=2.6.0
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
 
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_VERSION:=v$(PKG_VERSION)
-PKG_SOURCE_URL:=https://github.com/cisco/libsrtp
-PKG_MIRROR_HASH:=7ee6ba7138e7e3c4b16dbb6aa1cd639dcca517f2aa3f7dafb2cf245d932e8448
+PKG_SOURCE_DATE:=2026-11-12
+PKG_SOURCE_VERSION:=1ed1396ff66c8ce5ada25923d475bbbb18ae140c
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-1ed1396ff66c.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/cisco/libsrtp/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=14b7363a03a5f927b4d62171dcb800b6ce335cbb96668d3b7ea472a315632515
+PKG_BUILD_DIR:=$(BUILD_DIR)/libsrtp-1ed1396ff66c8ce5ada25923d475bbbb18ae140c
 
 PKG_MAINTAINER:=Jiri Slachta <jiri@slachta.eu>
 PKG_LICENSE:=BSD-3-Clause
@@ -25,7 +27,7 @@ include $(INCLUDE_DIR)/package.mk
 
 CONFIGURE_ARGS+=--enable-openssl
 
-define Package/libsrtp2
+define Package/libsrtp3
   SUBMENU:=Telephony
   SECTION:=libs
   CATEGORY:=Libraries
@@ -35,7 +37,7 @@ define Package/libsrtp2
   ABI_VERSION:=1
 endef
 
-define Package/libsrtp2/description
+define Package/libsrtp3/description
 Open-source implementation of the Secure Real-time Transport
 Protocol (SRTP) originally authored by Cisco Systems, Inc.
 It is available under a BSD-style license.
@@ -47,18 +49,18 @@ endef
 
 define Build/InstallDev
 	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/srtp2 $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/srtp3 $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsrtp2.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsrtp3.{a,so*} $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libsrtp2.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libsrtp3.pc $(1)/usr/lib/pkgconfig/
 endef
 
-define Package/libsrtp2/install
+define Package/libsrtp3/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libsrtp2.so.$(ABI_VERSION)* \
+		$(PKG_INSTALL_DIR)/usr/lib/libsrtp3.so.$(ABI_VERSION)* \
 		$(1)/usr/lib/
 endef
 
-$(eval $(call BuildPackage,libsrtp2))
+$(eval $(call BuildPackage,libsrtp3))

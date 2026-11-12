@@ -1,0 +1,26 @@
+Subject: [PATCH] res_srtp: reject every failed packet transform
+
+The explicit-buffer API leaves the output length as a capacity on early
+failures. Do not deliver that capacity or untransformed data after a
+replay rejection. Permitted sender retransmits return success internally.
+
+--- a/res/res_srtp.c
++++ b/res/res_srtp.c
+@@ -481,7 +481,7 @@
+ 		return -1;
+ 	}
+ 
+-	if (res != err_status_ok && res != err_status_replay_fail ) {
++	if (res != err_status_ok ) {
+ 		/*
+ 		 * Authentication failures happen when an active attacker tries to
+ 		 * insert malicious RTP packets. Furthermore, authentication failures
+@@ -533,7 +533,7 @@
+     output_len = sizeof(srtp->buf);
+     res = rtcp ? srtp_protect_rtcp(srtp->session, localbuf, *len, localbuf, &output_len, 0)
+         : srtp_protect(srtp->session, localbuf, *len, localbuf, &output_len, 0);
+-    if (res != err_status_ok && res != err_status_replay_fail) {
++    if (res != err_status_ok) {
+ 		ast_log(LOG_WARNING, "SRTP protect: %s\n", srtp_errstr(res));
+ 		return -1;
+ 	}

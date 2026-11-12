@@ -8,11 +8,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libctb
-PKG_VERSION:=0.16
-PKG_RELEASE:=3
+PKG_VERSION:=20261113
+PKG_UPSTREAM_VERSION:=0.16
+PKG_RELEASE:=1
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_UPSTREAM_VERSION)
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://iftools.com/download/ctb/$(PKG_VERSION)
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_UPSTREAM_VERSION).tar.gz
+PKG_SOURCE_URL:=https://iftools.com/download/ctb/$(PKG_UPSTREAM_VERSION)
 PKG_HASH:=1cb0026a66cfbf8e26988f76cb861f1fbfd04f272f9b9adaf0d463d01282fc08
 
 MAKE_PATH:=build
@@ -44,24 +46,24 @@ MAKE_FLAGS += \
 	prefix=/usr
 
 define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/ctb-$(PKG_VERSION)/linux
+	$(INSTALL_DIR) $(1)/usr/include/ctb-$(PKG_UPSTREAM_VERSION)/linux
 	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/ctb-$(PKG_VERSION)/*.h \
-		$(PKG_BUILD_DIR)/include/ctb-$(PKG_VERSION)/kbhit.h \
-		$(1)/usr/include/ctb-$(PKG_VERSION)
+		$(PKG_INSTALL_DIR)/usr/include/ctb-$(PKG_UPSTREAM_VERSION)/*.h \
+		$(PKG_BUILD_DIR)/include/ctb-$(PKG_UPSTREAM_VERSION)/kbhit.h \
+		$(1)/usr/include/ctb-$(PKG_UPSTREAM_VERSION)
 	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/ctb-$(PKG_VERSION)/linux/*.h \
-		$(1)/usr/include/ctb-$(PKG_VERSION)/linux
+		$(PKG_INSTALL_DIR)/usr/include/ctb-$(PKG_UPSTREAM_VERSION)/linux/*.h \
+		$(1)/usr/include/ctb-$(PKG_UPSTREAM_VERSION)/linux
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(INSTALL_BIN) \
-		$(PKG_INSTALL_DIR)/usr/lib/$(PKG_NAME)-$(PKG_VERSION).so \
+		$(PKG_INSTALL_DIR)/usr/lib/$(PKG_NAME)-$(PKG_UPSTREAM_VERSION).so \
 		$(1)/usr/lib
 endef
 
 define Package/$(PKG_NAME)/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(INSTALL_BIN) \
-		$(PKG_INSTALL_DIR)/usr/lib/$(PKG_NAME)-$(PKG_VERSION).so \
+		$(PKG_INSTALL_DIR)/usr/lib/$(PKG_NAME)-$(PKG_UPSTREAM_VERSION).so \
 		$(1)/usr/lib
 endef
 

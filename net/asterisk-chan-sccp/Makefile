@@ -9,14 +9,17 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=asterisk-chan-sccp
-PKG_RELEASE:=2
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
+
+PKG_SOURCE_DATE:=2023-12-19
+PKG_SOURCE_VERSION:=90dc24f29e1c598ad0867bc7601fdf8a3b5d31e6
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-90dc24f29e1c.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/chan-sccp/chan-sccp/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=f32c5b3de53df05beaa90ee5d45ff19da92cffc61a7ffa6a132a02ab3d9e3604
+PKG_BUILD_DIR:=$(BUILD_DIR)/chan-sccp-90dc24f29e1c598ad0867bc7601fdf8a3b5d31e6
 
 # Updated to v4.3.3 release
-PKG_SOURCE_URL:=https://github.com/chan-sccp/chan-sccp.git
-PKG_SOURCE_VERSION:=968caa458920965c5dd15c31bcd50d21a891ab20
-PKG_SOURCE_DATE:=2020-12-19
-PKG_MIRROR_HASH:=705cd1cd30fc5db3143f87077e2c6511aaa463e1e160ad161a23ccd978fde24e
-PKG_SOURCE_PROTO:=git
 
 PKG_FIXUP:=autoreconf
 

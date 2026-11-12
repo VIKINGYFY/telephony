@@ -10,22 +10,23 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pjproject
-PKG_VERSION:=2.15.1
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
+
+PKG_SOURCE_DATE:=2026-11-12
+PKG_SOURCE_VERSION:=d78f0ddc7b95057a4b459e57f65694dda1c05728
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-d78f0ddc7b95.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/pjsip/pjproject/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=bc03fbdeaf7ba2077414a4a52fd4ccfe9ff9fe9e3e4fc8573344890254ffb3b3
+PKG_BUILD_DIR:=$(BUILD_DIR)/pjproject-d78f0ddc7b95057a4b459e57f65694dda1c05728
 PKG_CPE_ID:=cpe:/a:teluu:pjsip
 
 # download "vX.Y.tar.gz" as "pjproject-vX.Y.tar.gz"
-PKG_SOURCE_URL_FILE:=$(PKG_VERSION).tar.gz
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_SOURCE_URL_FILE)
-PKG_SOURCE_URL:=https://github.com/pjsip/$(PKG_NAME)/archive/refs/tags
-PKG_HASH:=8f3bd99caf003f96ed8038b8a36031eb9d8cd9eaea1eaff7e01c2eef6bd55706
 PKG_INSTALL:=1
 
 PKG_LICENSE:=GPL-2.0
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Jiri Slachta <jiri@slachta.eu>
-
-PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 
 PKG_CONFIG_DEPENDS:=CONFIG_SOFT_FLOAT
 

@@ -7,14 +7,15 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=rtpengine
-PKG_VERSION:=11.5.1.49
-PKG_RELEASE:=2
+PKG_VERSION:=20261113
+PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-mr$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/sipwise/rtpengine/tar.gz/mr$(PKG_VERSION)?
-PKG_HASH:=33e9565ad221ba86bb985d3983a3871edc17c0b4221bc220fdb3715fce0a828a
-
-PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(BUILD_VARIANT)/$(PKG_NAME)-mr$(PKG_VERSION)
+PKG_SOURCE_DATE:=2026-11-12
+PKG_SOURCE_VERSION:=80f04a8436347cd1eaf9bfd8442f18aeebc595aa
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-80f04a843634.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/sipwise/rtpengine/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=b310ad949024e3d9001e822ff2a21bb072e3f3c5a9a045b2c80fa0ed47992022
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(BUILD_VARIANT)/rtpengine-80f04a8436347cd1eaf9bfd8442f18aeebc595aa
 
 PKG_LICENSE:=GPL-3.0
 PKG_LICENSE_FILES:=LICENSE
@@ -37,14 +38,19 @@ include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
 ENGINE_DEPENDS := \
+	+libatomic \
 	+glib2 \
 	+json-glib \
+	+libcurl \
 	+libevent2 \
 	+libevent2-pthreads \
 	+libhiredis \
 	+libip4tc \
 	+libmosquitto \
 	+libopenssl \
+	+libjwt \
+	+libmariadb \
+	+libncursesw \
 	+libpcap \
 	+libpcre2 \
 	+libwebsockets-openssl \
@@ -57,10 +63,10 @@ ENGINE_DEPENDS_TRANSCODING := \
 	$(ENGINE_DEPENDS) \
 	+bcg729 \
 	+libffmpeg-full \
-	+libmariadb \
 	+libspandsp3
 
 RECORDING_DEPENDS := \
+	+libatomic \
 	+bcg729 \
 	+glib2 \
 	+libffmpeg-full \
@@ -109,7 +115,7 @@ endef
 define Package/rtpengine/description
 $(call Package/rtpengine/description/Template)
 
-Please consider installing kmod-ipt-rtpengine.
+Please consider installing kmod-nft-rtpengine.
 
 endef
 
@@ -149,7 +155,7 @@ $(call Package/rtpengine/description/Template)
 
 This package comes without transcoding support.
 
-Please consider installing kmod-ipt-rtpengine.
+Please consider installing kmod-nft-rtpengine.
 
 endef
 
@@ -189,43 +195,28 @@ define Package/rtpengine-recording/install
 				$(1)/etc/rtpengine/rtpengine-recording.conf
 endef
 
-define Package/iptables-mod-rtpengine
-$(call Package/rtpengine/Default)
-  TITLE:=Sipwise rtpengine iptables extension
-  CATEGORY:=Network
-  SECTION:=net
-  SUBMENU:=Firewall
-  DEPENDS:=+PACKAGE_iptables-mod-rtpengine:libxtables
-endef
-
-define Package/iptables-mod-rtpengine/install
-	$(INSTALL_DIR) $(1)/usr/lib/iptables
-	$(INSTALL_BIN) \
-		$(PKG_BUILD_DIR)/iptables-extension/libxt_RTPENGINE.so \
-						$(1)/usr/lib/iptables
-endef
-
-define KernelPackage/ipt-rtpengine
+define KernelPackage/nft-rtpengine
 $(call Package/rtpengine/Default)
   TITLE:=Sipwise rtpengine netfilter module
   SUBMENU:=Netfilter Extensions
-  FILES:=$(PKG_BUILD_DIR)/kernel-module/xt_RTPENGINE.$(LINUX_KMOD_SUFFIX)
-  AUTOLOAD:=$(call AutoProbe,xt_RTPENGINE)
+  FILES:=$(PKG_BUILD_DIR)/kernel-module/nft_rtpengine.$(LINUX_KMOD_SUFFIX)
+  AUTOLOAD:=$(call AutoProbe,nft_rtpengine)
   DEPENDS := \
-	  +PACKAGE_kmod-ipt-rtpengine:kmod-crypto-aead \
-	  +PACKAGE_kmod-ipt-rtpengine:kmod-crypto-hash \
-	  +PACKAGE_kmod-ipt-rtpengine:kmod-ipt-core
-  MODPARAMS.xt_RTPENGINE := \
+	  +PACKAGE_kmod-nft-rtpengine:kmod-crypto-aead \
+	  +PACKAGE_kmod-nft-rtpengine:kmod-crypto-hash \
+	  +PACKAGE_kmod-nft-rtpengine:kmod-nft-core \
+	  +PACKAGE_kmod-nft-rtpengine:kmod-ipt-core
+  MODPARAMS.nft_rtpengine := \
 	  proc_uid=$(RTPENGINE_USERID) \
 	  proc_gid=$(RTPENGINE_GROUPID)
   USERID:=$(RTPENGINE_USER)
 endef
 
-define KernelPackage/ipt-rtpengine/conffiles
-/etc/modules.d/ipt-rtpengine
+define KernelPackage/nft-rtpengine/conffiles
+/etc/modules.d/nft-rtpengine
 endef
 
-define KernelPackage/ipt-rtpengine/description
+define KernelPackage/nft-rtpengine/description
 Netfilter kernel module for rtpengine
 
 endef
@@ -255,16 +246,12 @@ endef
 
 define Build/Compile
 
-ifneq ($(CONFIG_PACKAGE_kmod-ipt-rtpengine),)
+ifneq ($(CONFIG_PACKAGE_kmod-nft-rtpengine),)
 	RTPENGINE_VERSION=$(PKG_VERSION) $(MAKE) \
 		$(PKG_JOBS) \
 		-C $(PKG_BUILD_DIR)/kernel-module \
 		KSRC=$(LINUX_DIR) \
 		$(KERNEL_MAKE_FLAGS)
-endif
-
-ifneq ($(CONFIG_PACKAGE_iptables-mod-rtpengine),)
-	$(call Build/Compile/Default,-C $(PKG_BUILD_DIR)/iptables-extension)
 endif
 
 ifneq ($(CONFIG_PACKAGE_rtpengine)$(CONFIG_PACKAGE_rtpengine-no-transcode),)
@@ -282,8 +269,7 @@ endef
 
 # KernelPackage calls need to go first, otherwise hooks like
 # collect_module_symvers won't get added.
-$(eval $(call KernelPackage,ipt-rtpengine))
+$(eval $(call KernelPackage,nft-rtpengine))
 $(eval $(call BuildPackage,rtpengine-no-transcode))
-$(eval $(call BuildPackage,iptables-mod-rtpengine))
 $(eval $(call BuildPackage,rtpengine))
 $(eval $(call BuildPackage,rtpengine-recording))

@@ -9,13 +9,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=rtpproxy
-
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/sippy/rtpproxy.git
-PKG_SOURCE_DATE=2025-11-04
-PKG_SOURCE_VERSION:=4909e7b75a9c33265cecd39d082240b26a43f075
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
-PKG_MIRROR_HASH:=cd7f184e485ea9ca1ad6dc0b3f2ebd8562cb6276fdc099caeb473d9f73910669
+
+PKG_SOURCE_DATE:=2026-11-10
+PKG_SOURCE_VERSION:=640f71a1fd6e346f728f3e498e2e96517e2ba406
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-640f71a1fd6e.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/sippy/rtpproxy/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=b4a2968f5c0091132570ad9e4bf491b82accd9e9d1660b0cfb10f44f9f4ba1b0
+PKG_BUILD_DIR:=$(BUILD_DIR)/rtpproxy-640f71a1fd6e346f728f3e498e2e96517e2ba406
 
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
@@ -38,7 +40,7 @@ endef
 
 define Package/rtpproxy
 $(call Package/rtpproxy/Default)
-  DEPENDS:=+libsrtp2 +libatomic +libpthread +librt
+  DEPENDS:=+libsrtp3 +libatomic +libpthread +librt
   TITLE:=RTP (Realtime Transport Protocol) proxy
   MENU:=1
 endef
@@ -126,5 +128,5 @@ endef
 $(eval $(call BuildPackage,rtpproxy))
 $(eval $(call BuildPackage,rtpproxy-mod-acct-csv))
 $(eval $(call BuildPackage,rtpproxy-mod-acct-rtcp-hep))
-$(eval $(call Package/$(PKG_NAME)/Util,extractaudio,+bcg729 +libsndfile +libsrtp2))
+$(eval $(call Package/$(PKG_NAME)/Util,extractaudio,+bcg729 +libsndfile +libsrtp3))
 $(eval $(call Package/$(PKG_NAME)/Util,makeann,+bcg729))

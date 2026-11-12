@@ -1,0 +1,16 @@
+Subject: [PATCH] rtp: include the byte-order definitions used by its layout
+
+New packetport sources include rtp.h without pulling in endian macros.
+Make the bitfield header request its own definitions.
+
+--- a/src/rtp.h
++++ b/src/rtp.h
+@@ -28,6 +28,8 @@
+ 
+ #ifndef _RTP_H_
+ #define _RTP_H_
++
++#include "rtpp_endian.h"
+ 
+ /*
+  * RTP payload types

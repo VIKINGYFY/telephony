@@ -6,13 +6,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=spandsp3
-
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/freeswitch/spandsp.git
-PKG_SOURCE_DATE=2025-07-07
-PKG_SOURCE_VERSION:=797760168945c96e91af55bde9d4edaea2e654f9
+PKG_VERSION:=20261113
 PKG_RELEASE:=1
-PKG_MIRROR_HASH:=5e3a084b96dfe586d61170b7e87c92b3824d734c69efae518e0bf642843d8893
+
+PKG_SOURCE_DATE:=2026-07-31
+PKG_SOURCE_VERSION:=8f1e1646bdec99eac5fd2cd92c35563f736b9b89
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-8f1e1646bdec.tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/freeswitch/spandsp/tar.gz/$(PKG_SOURCE_VERSION)?
+PKG_HASH:=1cb9a0ee3a68a20e84db9702cb82ac643b27e15820e74eb5a69511952dfa27b2
+PKG_BUILD_DIR:=$(BUILD_DIR)/spandsp3/spandsp-8f1e1646bdec99eac5fd2cd92c35563f736b9b89
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
@@ -33,7 +35,8 @@ define Package/libspandsp3
   TITLE:=spandsp3 library
   DEPENDS:=+libjpeg-turbo +libtiff
   URL:=https://github.com/freeswitch/spandsp
-  ABI_VERSION:=3
+  ABI_VERSION:=4
+  CONFLICTS:=libspandsp
 endef
 
 CONFIGURE_VARS += \

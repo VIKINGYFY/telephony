@@ -1,0 +1,470 @@
+Subject: [PATCH] rtpproxy: migrate SRTP policies and packet APIs to libsrtp3
+
+--- a/configure.ac
++++ b/configure.ac
+@@ -149,18 +149,18 @@
+   [ENABLE_SILENT=no])
+ 
+ AC_ARG_ENABLE([static-crypto],
+-  AS_HELP_STRING([--enable-static-crypto], [Link statically against libssl, libcrypto, libsrtp2]),
++  AS_HELP_STRING([--enable-static-crypto], [Link statically against libssl, libcrypto, libsrtp3]),
+   [ENABLE_STATIC_CRYPTO=$enableval],
+   [ENABLE_STATIC_CRYPTO=no])
+ 
+ if test "$ENABLE_STATIC_CRYPTO" = yes; then
+   LIB_CRYPTO="${LIB_CRYPTO_STATIC:-"-l:libcrypto.a -lpthread"}"
+   LIB_SSL='-l:libssl.a'
+-  LIB_SRTP2='-l:libsrtp2.a'
++  LIB_SRTP3='-l:libsrtp3.a'
+ else
+   LIB_CRYPTO='-lcrypto'
+   LIB_SSL='-lssl'
+-  LIB_SRTP2='-lsrtp2'
++  LIB_SRTP3='-lsrtp3'
+ fi
+ 
+ # Checks for libraries.
+@@ -249,55 +249,12 @@
+    AC_DEFINE([ENABLE_SNDFILE], 1, [Define if you have libsndfile library installed]))
+ fi
+ 
+-# libsrtp2 (preferred)
+-AC_CHECK_HEADER(srtp2/srtp.h, found_libsrtp2=yes)
+-if test "$found_libsrtp2" = yes
+-then
+-  save_LIBS="${LIBS}"
+-  LIBS="${LIBS} ${LIB_CRYPTO}"
+-  AC_CHECK_LIB([srtp2], [srtp_protect_mki], [_sp_nargs=3], [_sp_nargs=4])
+-  AC_MSG_CHECKING([for srtp_init in -lsrtp2])
+-  LIBS="${save_LIBS} ${LIB_SRTP2} ${LIB_CRYPTO}"
+-  AC_LINK_IFELSE([AC_LANG_PROGRAM([
+-      #include <srtp2/srtp.h>
+-    ], [
+-      return (int)srtp_init();
+-    ])], [
+-   AC_MSG_RESULT([yes])
+-   LIBS_SRTP="${LIB_SRTP2} ${LIB_CRYPTO}"
+-   # Test program to check if the srtp_protect function accepts size_t* argument
+-   AC_MSG_CHECKING(['srtp_protect()' last argument type])
+-   original_cflags="$CFLAGS"
+-   CFLAGS="${CFLAGS} -Werror -DSRTP_PROTECT_NARGS=${_sp_nargs}"
+-   AC_COMPILE_IFELSE([AC_LANG_PROGRAM([
+-     #include <stdlib.h>
+-     #include <srtp2/srtp.h>],
+-     [srtp_t ctx; void* rtp_hdr; size_t len;
+-     #if SRTP_PROTECT_NARGS == 4
+-     return srtp_protect(ctx, rtp_hdr, &len, 0);
+-     #else
+-     return srtp_protect(ctx, rtp_hdr, &len);
+-     #endif])],
+-     [srtp_protect_lastarg=size_t], [srtp_protect_lastarg=int])
+-   CFLAGS="$original_cflags"
+-   AC_MSG_RESULT([$srtp_protect_lastarg])
+-   AC_DEFINE_UNQUOTED([SRTP_PROTECT_LASTARG], [${srtp_protect_lastarg}], [Type of the last argument of the srtp_protect() API])
+-   AC_DEFINE_UNQUOTED([SRTP_PROTECT_NARGS], [${_sp_nargs}], [Number of srtp_protect() arguments])
+-   AC_DEFINE([ENABLE_SRTP2], 1, [Define if you have libsrtp2 library installed])
+-  ], [
+-   AC_MSG_RESULT([no])
+-  ])
+-  LIBS="${save_LIBS}"
+-else
+-  # libsrtp
+-  AC_CHECK_HEADER(srtp/srtp.h, found_libsrtp=yes)
+-  if test "$found_libsrtp" = yes
+-  then
+-    AC_CHECK_LIB(srtp, srtp_init,
+-     LIBS_SRTP="${LIB_SRTP2} ${LIB_CRYPTO}"
+-     AC_DEFINE([ENABLE_SRTP], 1, [Define if you have libsrtp library installed]))
+-  fi
+-fi
++# libsrtp3 opaque policy and explicit packet-buffer APIs
++AC_CHECK_HEADER([srtp3/srtp.h], [], [AC_MSG_ERROR([libsrtp3 headers are required])])
++AC_CHECK_LIB([srtp3], [srtp_policy_set_auth_tag_lengths], [
++  LIBS_SRTP="${LIB_SRTP3} ${LIB_CRYPTO}"
++  AC_DEFINE([ENABLE_SRTP3], [1], [Use libsrtp3])
++], [AC_MSG_ERROR([libsrtp3 with authentication tag setters is required])], [${LIB_CRYPTO}])
+ 
+ # libelperiodic
+ AC_CHECK_HEADER(elperiodic.h, found_libelperiodic=yes)
+@@ -546,5 +503,5 @@
+ AC_SUBST(OPT_CFLAGS)
+ AC_SUBST(LIB_CRYPTO)
+ AC_SUBST(LIB_SSL)
+-AC_SUBST(LIB_SRTP2)
++AC_SUBST(LIB_SRTP3)
+ AC_OUTPUT
+--- a/extractaudio/eaud_crypto.c
++++ b/extractaudio/eaud_crypto.c
+@@ -32,17 +32,7 @@
+ 
+ #include "config.h"
+ 
+-#if ENABLE_SRTP
+-#	include <srtp/srtp.h>
+-#	define srtp_crypto_policy_set_rtp_default crypto_policy_set_rtp_default
+-#	define srtp_crypto_policy_set_rtcp_default crypto_policy_set_rtcp_default
+-#	define srtp_sec_serv_t sec_serv_t
+-#	define srtp_err_status_ok err_status_ok
+-#elif ENABLE_SRTP2
+-#	include <srtp2/srtp.h>
+-#else
+-#	error "One of srtp or srtp2 must be configured."
+-#endif
++#include <srtp3/srtp.h>
+ 
+ /* XXX: srtp.h defines those, undef to avoid warnings */
+ #undef PACKAGE
+@@ -72,65 +62,54 @@
+ #define AES_192_KEY_LEN 24
+ #define AES_256_KEY_LEN 32
+ 
+-typedef void (*srtp_policy_setter_t)(srtp_crypto_policy_t *);
+-
+ struct srtp_crypto_suite {
+     const char *can_name;
+     int ckey_len;                     /* total master key + salt, in octets */
+-    srtp_policy_setter_t set_policy;  /* configures both cipher & auth      */
++    srtp_profile_t profile;
++    size_t tag_len;
+ };
+ 
+ #define MAX_KEY_LEN      96
+ 
+ struct eaud_crypto {
+     const struct srtp_crypto_suite *suite;
+-    srtp_policy_t policy;
+     srtp_t srtp_ctx;
+     char key[MAX_KEY_LEN];
+ };
+ 
+-/*
+- * Each entry's set_policy is called directly against both the .rtp and
+- * .rtcp fields of srtp_policy_t (which share the same srtp_crypto_policy_t
+- * type), so cipher type, key length, auth type/tag length and sec_serv are
+- * all configured consistently by libsrtp2 itself instead of being
+- * reconstructed by hand here.
+- */
++/* Profiles and explicit tag lengths preserve the supported SDP suites. */
+ static struct srtp_crypto_suite srtp_crypto_suites[] = {
+     {.can_name = "AES_CM_128_HMAC_SHA1_32",
+      .ckey_len = AES_128_KEY_LEN + CM_SALT_LEN,
+-     .set_policy = srtp_crypto_policy_set_aes_cm_128_hmac_sha1_32},
++     .profile = srtp_profile_aes128_cm_sha1_32, .tag_len = 4},
+     {.can_name = "AES_CM_128_HMAC_SHA1_80",
+      .ckey_len = AES_128_KEY_LEN + CM_SALT_LEN,
+-     /* srtp_crypto_policy_set_aes_cm_128_hmac_sha1_80() is a macro alias
+-      * for this in <srtp2/srtp.h>, not a real function -- can't take
+-      * its address, so reference the underlying function directly. */
+-     .set_policy = srtp_crypto_policy_set_rtp_default},
++     .profile = srtp_profile_aes128_cm_sha1_80, .tag_len = 10},
+     {.can_name = "AES_192_CM_HMAC_SHA1_32",
+      .ckey_len = AES_192_KEY_LEN + CM_SALT_LEN,
+-     .set_policy = srtp_crypto_policy_set_aes_cm_192_hmac_sha1_32},
++     .profile = srtp_profile_aes192_cm_sha1_32, .tag_len = 4},
+     {.can_name = "AES_192_CM_HMAC_SHA1_80",
+      .ckey_len = AES_192_KEY_LEN + CM_SALT_LEN,
+-     .set_policy = srtp_crypto_policy_set_aes_cm_192_hmac_sha1_80},
++     .profile = srtp_profile_aes192_cm_sha1_80, .tag_len = 10},
+     {.can_name = "AES_256_CM_HMAC_SHA1_32",
+      .ckey_len = AES_256_KEY_LEN + CM_SALT_LEN,
+-     .set_policy = srtp_crypto_policy_set_aes_cm_256_hmac_sha1_32},
++     .profile = srtp_profile_aes256_cm_sha1_32, .tag_len = 4},
+     {.can_name = "AES_256_CM_HMAC_SHA1_80",
+      .ckey_len = AES_256_KEY_LEN + CM_SALT_LEN,
+-     .set_policy = srtp_crypto_policy_set_aes_cm_256_hmac_sha1_80},
+-#if ENABLE_SRTP2
++     .profile = srtp_profile_aes256_cm_sha1_80, .tag_len = 10},
++#if ENABLE_SRTP3
+     {.can_name = "AEAD_AES_128_GCM_8",
+      .ckey_len = AES_128_KEY_LEN + AEAD_SALT_LEN,
+-     .set_policy = srtp_crypto_policy_set_aes_gcm_128_8_auth},
++     .profile = srtp_profile_aead_aes_128_gcm, .tag_len = 8},
+     {.can_name = "AEAD_AES_128_GCM",
+      .ckey_len = AES_128_KEY_LEN + AEAD_SALT_LEN,
+-     .set_policy = srtp_crypto_policy_set_aes_gcm_128_16_auth},
++     .profile = srtp_profile_aead_aes_128_gcm, .tag_len = 16},
+     {.can_name = "AEAD_AES_256_GCM_8",
+      .ckey_len = AES_256_KEY_LEN + AEAD_SALT_LEN,
+-     .set_policy = srtp_crypto_policy_set_aes_gcm_256_8_auth},
++     .profile = srtp_profile_aead_aes_256_gcm, .tag_len = 8},
+     {.can_name = "AEAD_AES_256_GCM",
+      .ckey_len = AES_256_KEY_LEN + AEAD_SALT_LEN,
+-     .set_policy = srtp_crypto_policy_set_aes_gcm_256_16_auth},
++     .profile = srtp_profile_aead_aes_256_gcm, .tag_len = 16},
+ #endif
+     {.can_name = NULL}
+ };
+@@ -220,12 +199,6 @@
+         goto e0;
+     }
+     rval->suite = suite;
+-    suite->set_policy(&rval->policy.rtp);
+-    suite->set_policy(&rval->policy.rtcp);
+-    rval->policy.key = (uint8_t *)rval->key;
+-    rval->policy.next = NULL;
+-    rval->policy.window_size = 128;
+-    rval->policy.allow_repeat_tx = 0;
+     return (rval);
+ e0:
+     free(rval);
+@@ -252,17 +225,35 @@
+         }
+         srtp_inited = 1;
+     }
+-    if (crypto->srtp_ctx == NULL){
++    if (pkt_len < 12) {
++        return (-1);
++    }
++    if (crypto->srtp_ctx == NULL) {
++        srtp_policy_t policy = NULL;
++        srtp_ssrc_t ssrc;
++        const struct srtp_crypto_suite *suite = crypto->suite;
++        size_t key_len = srtp_profile_get_master_key_length(suite->profile);
++        size_t salt_len = srtp_profile_get_master_salt_length(suite->profile);
+         rpkt = (rtp_hdr_t *)pkt_raw;
+-        crypto->policy.ssrc.value = ntohl(rpkt->ssrc);
+-        crypto->policy.ssrc.type  = ssrc_specific;
+-        status = srtp_create(&crypto->srtp_ctx, &crypto->policy);
++        ssrc = (srtp_ssrc_t){ssrc_specific, ntohl(rpkt->ssrc)};
++        if (srtp_policy_create(&policy) != srtp_err_status_ok ||
++            srtp_policy_set_profile(policy, suite->profile) != srtp_err_status_ok ||
++            srtp_policy_set_auth_tag_lengths(policy, suite->tag_len, suite->tag_len) != srtp_err_status_ok ||
++            srtp_policy_set_ssrc(policy, ssrc) != srtp_err_status_ok ||
++            srtp_policy_set_window_size(policy, 128) != srtp_err_status_ok ||
++            srtp_policy_add_key(policy, (uint8_t *)crypto->key, key_len,
++                (uint8_t *)crypto->key + key_len, salt_len, NULL, 0) != srtp_err_status_ok) {
++            srtp_policy_destroy(policy);
++            return (-1);
++        }
++        status = srtp_create(&crypto->srtp_ctx, policy);
++        srtp_policy_destroy(policy);
+         if (status != srtp_err_status_ok || crypto->srtp_ctx == NULL) {
+             return (-1);
+         }
+     }
+     octets_recvd = pkt_len;
+-    status = srtp_unprotect(crypto->srtp_ctx, pkt_raw, &octets_recvd);
++    status = srtp_unprotect(crypto->srtp_ctx, pkt_raw, pkt_len, pkt_raw, &octets_recvd);
+     if (status){
+        return (-1);
+     }
+--- a/modules/dtls_gw/rtpp_dtls_conn.c
++++ b/modules/dtls_gw/rtpp_dtls_conn.c
+@@ -36,7 +36,7 @@
+ #include <openssl/err.h>
+ #include <openssl/srtp.h>
+ 
+-#include <srtp2/srtp.h>
++#include <srtp3/srtp.h>
+ 
+ #include "config_pp.h"
+ 
+@@ -86,26 +86,24 @@
+     SRTP_AES_256_GCM,
+ };
+ 
+-DEFINE_RAW_METHOD(set_srtp_policy, void, srtp_crypto_policy_t *);
+-
+ struct srtp_crypto_suite {
+     const char *can_name;
+     int key_size;
+     int iv_size;
+     int tag_size;
+     srtp_sec_serv_t sec_serv;
+-    set_srtp_policy_t set_srtp_policy;
++    srtp_profile_t profile;
+ };
+ 
+ const struct srtp_crypto_suite srtp_suites [] = {
+     [SRTP_AES_CM_128_HMAC_SHA1_32] = {.can_name = "AES_CM_128_HMAC_SHA1_32",
+       .sec_serv = sec_serv_conf_and_auth, .key_size = (128 / 8),
+       .iv_size = (112 / 8), .tag_size = (32 / 8),
+-      .set_srtp_policy = srtp_crypto_policy_set_aes_cm_128_hmac_sha1_32},
++      .profile = srtp_profile_aes128_cm_sha1_32},
+     [SRTP_AES_CM_128_HMAC_SHA1_80] = {.can_name = "AES_CM_128_HMAC_SHA1_80",
+       .sec_serv = sec_serv_conf_and_auth, .key_size = (128 / 8),
+       .iv_size = (112 / 8), .tag_size = (80 / 8),
+-      .set_srtp_policy = srtp_crypto_policy_set_rtp_default},
++      .profile = srtp_profile_aes128_cm_sha1_80},
+     [SRTP_F8_128_HMAC_SHA1_32] = {.can_name = "F8_128_HMAC_SHA1_32",
+       .sec_serv = sec_serv_conf_and_auth, .key_size = (128 / 8),
+       .iv_size = (112 / 8), .tag_size = (32 / 8)},
+@@ -115,19 +113,19 @@
+     [SRTP_AES_256_CM_HMAC_SHA1_32] = {.can_name = "AES_256_CM_HMAC_SHA1_32",
+       .sec_serv = sec_serv_conf_and_auth, .key_size = (256 / 8),
+       .iv_size = (112 / 8), .tag_size = (32 / 8),
+-      .set_srtp_policy = srtp_crypto_policy_set_aes_cm_256_hmac_sha1_32},
++      .profile = srtp_profile_aes256_cm_sha1_32},
+     [SRTP_AES_256_CM_HMAC_SHA1_80] = {.can_name = "AES_256_CM_HMAC_SHA1_80",
+       .sec_serv = sec_serv_conf_and_auth, .key_size = (256 / 8),
+       .iv_size = (112 / 8), .tag_size = (80 / 8),
+-      .set_srtp_policy = srtp_crypto_policy_set_aes_cm_256_hmac_sha1_80},
++      .profile = srtp_profile_aes256_cm_sha1_80},
+     [SRTP_AES_128_GCM] = {.can_name = "AES_128_GCM",
+       .sec_serv = sec_serv_conf_and_auth, .key_size = (128 / 8),
+       .iv_size = (96 / 8), .tag_size = (128 / 8),
+-      .set_srtp_policy = srtp_crypto_policy_set_aes_gcm_128_16_auth},
++      .profile = srtp_profile_aead_aes_128_gcm},
+     [SRTP_AES_256_GCM] = {.can_name = "AES_256_GCM",
+       .sec_serv = sec_serv_conf_and_auth, .key_size = (256 / 8),
+       .iv_size = (96 / 8), .tag_size = (128 / 8),
+-      .set_srtp_policy = srtp_crypto_policy_set_aes_gcm_256_16_auth}
++      .profile = srtp_profile_aead_aes_256_gcm}
+ };
+ 
+ struct rtpp_dtls_conn_priv {
+@@ -338,26 +336,24 @@
+ setup_srtp_stream(const struct srtp_crypto_suite *suite, uint8_t *key,
+   uint32_t ssrc, struct rtpp_log *log)
+ {
+-    srtp_policy_t policy;
+-    srtp_t srtp_ctx;
++    srtp_policy_t policy = NULL;
++    srtp_t srtp_ctx = NULL;
++    srtp_ssrc_t selector = {ssrc == SSRC_BAD ? ssrc_any_inbound : ssrc_specific, ssrc};
+     int err;
+ 
+-    memset(&policy, '\0', sizeof(policy));
+-    suite->set_srtp_policy(&policy.rtp);
+-    suite->set_srtp_policy(&policy.rtcp);
+-    policy.key = key;
+-    policy.window_size = 128;
+-    policy.rtp.auth_tag_len = suite->tag_size;
+-    policy.rtp.sec_serv = policy.rtcp.sec_serv = suite->sec_serv;
+-
+-    if (ssrc == SSRC_BAD) {
+-        policy.ssrc.type  = ssrc_any_inbound;
+-    } else {
+-        policy.ssrc.type  = ssrc_specific;
+-        policy.ssrc.value = ssrc;
+-    }
+-
+-    err = srtp_create(&srtp_ctx, &policy);
++    if (srtp_policy_create(&policy) != srtp_err_status_ok ||
++        srtp_policy_set_profile(policy, suite->profile) != srtp_err_status_ok ||
++        srtp_policy_set_auth_tag_lengths(policy, suite->tag_size, suite->tag_size) != srtp_err_status_ok ||
++        srtp_policy_set_sec_serv(policy, suite->sec_serv, suite->sec_serv) != srtp_err_status_ok ||
++        srtp_policy_set_window_size(policy, 128) != srtp_err_status_ok ||
++        srtp_policy_set_ssrc(policy, selector) != srtp_err_status_ok ||
++        srtp_policy_add_key(policy, key, suite->key_size,
++            key + suite->key_size, suite->iv_size, NULL, 0) != srtp_err_status_ok) {
++        srtp_policy_destroy(policy);
++        return (NULL);
++    }
++    err = srtp_create(&srtp_ctx, policy);
++    srtp_policy_destroy(policy);
+     if (err != srtp_err_status_ok || srtp_ctx == NULL) {
+         RTPP_LOG(log, RTPP_LOG_ERR, "srtp_create() failed");
+         return (NULL);
+@@ -464,14 +460,6 @@
+     pthread_mutex_unlock(&pvt->state_lock);
+ }
+ 
+-#if SRTP_PROTECT_NARGS == 4
+-#define SRTP_PROTECT(a, b, c) srtp_protect(a, b, c, 0)
+-#define SRTCP_PROTECT(a, b, c) srtp_protect_rtcp(a, b, c, 0)
+-#else
+-#define SRTP_PROTECT(a, b, c) srtp_protect(a, b, c)
+-#define SRTCP_PROTECT(a, b, c) srtp_protect_rtcp(a, b, c)
+-#endif
+-
+ /* libsrtp2 < 2.6.0 only documents it as SRTP_MAX_TRAILER_LEN+4 */
+ #if !defined(SRTP_MAX_SRTCP_TRAILER_LEN)
+ #define SRTP_MAX_SRTCP_TRAILER_LEN (SRTP_MAX_TRAILER_LEN + 4)
+@@ -481,11 +469,7 @@
+ rtpp_dtls_conn_rtp_send(struct rtpp_dtls_conn *self, struct pkt_proc_ctx *pktxp)
+ {
+     struct res_loc status;
+-#if defined(SRTP_PROTECT_LASTARG)
+-    SRTP_PROTECT_LASTARG len;
+-#else
+     size_t len;
+-#endif
+     struct rtpp_dtls_conn_priv *pvt;
+ 
+     PUB2PVT(self, pvt);
+@@ -513,11 +497,11 @@
+         pktxp->flags ^= PPROC_FLAG_COW;
+     }
+ 
+-    len = pktxp->pktp->size;
++    len = sizeof(pktxp->pktp->data.buf);
+     if (rtpp_is_rtcp_tst(pktxp)) {
+-        status = RES_HERE(SRTCP_PROTECT(pvt->srtp_ctx_out, pktxp->pktp->data.buf, &len));
++        status = RES_HERE(srtp_protect_rtcp(pvt->srtp_ctx_out, pktxp->pktp->data.buf, pktxp->pktp->size, pktxp->pktp->data.buf, &len, 0));
+     } else {
+-        status = RES_HERE(SRTP_PROTECT(pvt->srtp_ctx_out, pktxp->pktp->data.buf, &len));
++        status = RES_HERE(srtp_protect(pvt->srtp_ctx_out, pktxp->pktp->data.buf, pktxp->pktp->size, pktxp->pktp->data.buf, &len, 0));
+     }
+     if (status.v) {
+         status.v = -1;
+@@ -533,11 +517,7 @@
+ rtpp_dtls_conn_srtp_recv(struct rtpp_dtls_conn *self, struct pkt_proc_ctx *pktxp)
+ {
+     struct res_loc status;
+-#if defined(SRTP_PROTECT_LASTARG)
+-    SRTP_PROTECT_LASTARG len;
+-#else
+     size_t len;
+-#endif
+     struct rtpp_dtls_conn_priv *pvt;
+ 
+     PUB2PVT(self, pvt);
+@@ -548,9 +528,9 @@
+ 
+     len = pktxp->pktp->size;
+     if (rtpp_is_rtcp_tst(pktxp)) {
+-        status = RES_HERE(srtp_unprotect_rtcp(pvt->srtp_ctx_in, pktxp->pktp->data.buf, &len));
++        status = RES_HERE(srtp_unprotect_rtcp(pvt->srtp_ctx_in, pktxp->pktp->data.buf, pktxp->pktp->size, pktxp->pktp->data.buf, &len));
+     } else {
+-        status = RES_HERE(srtp_unprotect(pvt->srtp_ctx_in, pktxp->pktp->data.buf, &len));
++        status = RES_HERE(srtp_unprotect(pvt->srtp_ctx_in, pktxp->pktp->data.buf, pktxp->pktp->size, pktxp->pktp->data.buf, &len));
+     }
+     if (status.v) {
+         status.v = -1;
+--- a/modules/dtls_gw/rtpp_dtls_gw.c
++++ b/modules/dtls_gw/rtpp_dtls_gw.c
+@@ -35,7 +35,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ 
+-#include <srtp2/srtp.h>
++#include <srtp3/srtp.h>
+ 
+ #include "config_pp.h"
+ 
+--- a/extractaudio/extractaudio.c
++++ b/extractaudio/extractaudio.c
+@@ -74,20 +74,20 @@
+ #include "rtp.h"
+ #include "rtpa_stats.h"
+ #include "eaud_oformats.h"
+-#if ENABLE_SRTP || ENABLE_SRTP2
++#if ENABLE_SRTP || ENABLE_SRTP3
+ # include "eaud_crypto.h"
+ #endif
+ #include "eaud_substreams.h"
+ 
+ /*#define EAUD_DUMPRAW "/tmp/eaud.raw"*/
+ 
+-#if ENABLE_SRTP || ENABLE_SRTP2
++#if ENABLE_SRTP || ENABLE_SRTP3
+ #define LOPT_ALICE_CRYPTO 256
+ #define LOPT_BOB_CRYPTO   257
+ #endif
+ 
+ const static struct option longopts[] = {
+-#if ENABLE_SRTP || ENABLE_SRTP2
++#if ENABLE_SRTP || ENABLE_SRTP3
+     { "alice-crypto", required_argument, NULL, LOPT_ALICE_CRYPTO },
+     { "bob-crypto",   required_argument, NULL, LOPT_BOB_CRYPTO },
+ #endif
+@@ -369,7 +369,7 @@
+             bname = optarg;
+             break;
+ 
+-#if ENABLE_SRTP || ENABLE_SRTP2
++#if ENABLE_SRTP || ENABLE_SRTP3
+         case LOPT_ALICE_CRYPTO:
+             alice_crypto = eaud_crypto_getopt_parse(optarg);
+             if (alice_crypto == NULL) {
