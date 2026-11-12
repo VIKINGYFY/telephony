@@ -1,4 +1,4 @@
-# Telephony packages feed
+# OpenWrt Telephony Packages
 
 ## Description
 
