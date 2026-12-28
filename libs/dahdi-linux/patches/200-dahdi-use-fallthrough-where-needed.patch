@@ -12,7 +12,7 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
 
 --- a/drivers/dahdi/dahdi-base.c
 +++ b/drivers/dahdi/dahdi-base.c
-@@ -8645,7 +8645,7 @@ void dahdi_rbsbits(struct dahdi_chan *ch
+@@ -8646,7 +8646,7 @@ void dahdi_rbsbits(struct dahdi_chan *ch
  		break;
  	   case DAHDI_SIG_FXSKS:  /* FXS Kewlstart */
  	   case DAHDI_SIG_FXSGS:  /* FXS Groundstart */
