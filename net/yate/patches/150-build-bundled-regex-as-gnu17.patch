@@ -1,0 +1,13 @@
+Build the bundled regex implementation with pre-C23 function declarations.
+
+--- a/engine/Makefile.in
++++ b/engine/Makefile.in
+@@ -133,7 +133,7 @@ MatchingItem.o: @srcdir@/MatchingItem.cp
+ 	$(COMPILE) $(REGEX_INC) -c $<
+ 
+ regex.o: @top_srcdir@/engine/regex/regex.c $(MKDEPS)
+-	$(CCOMPILE) -DSTDC_HEADERS $(REGEX_INC) -c $<
++	$(CCOMPILE) -std=gnu17 -DSTDC_HEADERS $(REGEX_INC) -c $<
+ 
+ MacOSXUtils.o: @top_srcdir@/engine/macosx/MacOSXUtils.mm $(MKDEPS)
+ 	$(OBJCCOMPILE) $(MACOSX_INC) -c $<
