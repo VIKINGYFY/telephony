@@ -4,7 +4,7 @@ Using enableval ignores --with-gnutls and silently disables TLS.
 
 --- a/configure.ac
 +++ b/configure.ac
-@@ -56,12 +56,12 @@
+@@ -56,12 +56,12 @@ fi
  dnl Options for overriding TLS checks
  AC_ARG_WITH([openssl],
    AS_HELP_STRING([--without-openssl],[disable checking for openssl]),

@@ -1,6 +1,6 @@
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -11,6 +11,10 @@ option(WITH_LIBBACKTRACE "Enables linkin
+@@ -14,6 +14,10 @@ option(WITH_PACKAGING "Enable packaging"
  # Must include cotire before anything else for auto pch setup
  #include(cmake/cotire.cmake)
  
@@ -11,7 +11,7 @@
  # Load our common utility api and setup the platfomrm and build
  include(cmake/ksutil.cmake)
  ksutil_setup_platform()
-@@ -39,10 +43,6 @@ if (KS_PLAT_WIN OR WITH_KS_TEST)
+@@ -42,10 +46,6 @@ if (KS_PLAT_WIN OR WITH_KS_TEST)
  	endif()
  endif()
  
