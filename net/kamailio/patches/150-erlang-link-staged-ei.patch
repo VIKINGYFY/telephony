@@ -1,0 +1,15 @@
+--- a/src/modules/erlang/CMakeLists.txt
++++ b/src/modules/erlang/CMakeLists.txt
+@@ -2,10 +2,8 @@ file(GLOB MODULE_SOURCES "*.c")
+ 
+ add_library(${module_name} SHARED ${MODULE_SOURCES})
+ 
+-# erlang-dev
+-find_package(Erlang REQUIRED)
++find_library(EI_LIBRARY NAMES ei REQUIRED)
+ find_package(Threads REQUIRED)
+ 
+-target_link_libraries(${module_name} PRIVATE Erlang::Erlang Erlang::EI Threads::Threads)
+-target_include_directories(${module_name} PRIVATE ${Erlang_INCLUDE_DIRS})
++target_link_libraries(${module_name} PRIVATE ${EI_LIBRARY} Threads::Threads)
+ target_compile_definitions(${module_name} PRIVATE _REENTRANT)
