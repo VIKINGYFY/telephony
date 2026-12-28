@@ -34,11 +34,12 @@ define Package/signalwire-client-c
   TITLE:=SignalWire C client library
   URL:=https://github.com/signalwire/signalwire-c
   ABI_VERSION:=2
-  DEPENDS:=+libatomic +libks +libopenssl
+  DEPENDS:=+libks +libopenssl
 endef
 
 # Otherwise OpenWrt's CPPFLAGS are ignored
 TARGET_CFLAGS += $(TARGET_CPPFLAGS)
+TARGET_LDFLAGS += -Wl,--as-needed
 
 define Package/signalwire-client-c/install/headers
 	$(INSTALL_DIR) $(1)/usr/include/signalwire-client-c2/signalwire-client-c/$(2)

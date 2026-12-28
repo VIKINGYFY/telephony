@@ -40,11 +40,12 @@ define Package/libks
   TITLE:=Foundational support for SignalWire C products
   URL:=https://github.com/signalwire/libks
   ABI_VERSION:=2
-  DEPENDS:=+libatomic +libopenssl +libstdcpp +libuuid
+  DEPENDS:=+libopenssl +libstdcpp +libuuid
 endef
 
 # Otherwise OpenWrt's CPPFLAGS are ignored
 TARGET_CFLAGS += $(TARGET_CPPFLAGS)
+TARGET_LDFLAGS += -Wl,--as-needed
 
 define Build/InstallDev
 	$(INSTALL_DIR) $(1)/usr/include/libks2/libks/cmake

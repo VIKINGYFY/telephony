@@ -40,7 +40,7 @@ endef
 
 define Package/rtpproxy
 $(call Package/rtpproxy/Default)
-  DEPENDS:=+libsrtp3 +libatomic +libpthread +librt
+  DEPENDS:=+libsrtp3 $(ATOMIC64_DEPENDS) +libpthread +librt
   TITLE:=RTP (Realtime Transport Protocol) proxy
   MENU:=1
 endef

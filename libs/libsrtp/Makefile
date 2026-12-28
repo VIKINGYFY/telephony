@@ -26,6 +26,7 @@ PKG_CPE_ID:=cpe:/a:cisco:libsrtp
 include $(INCLUDE_DIR)/package.mk
 
 CONFIGURE_ARGS+=--enable-openssl
+TARGET_LDFLAGS+=-Wl,--as-needed
 
 define Package/libsrtp3
   SUBMENU:=Telephony
