@@ -6,7 +6,7 @@ replay rejection. Permitted sender retransmits return success internally.
 
 --- a/res/res_srtp.c
 +++ b/res/res_srtp.c
-@@ -481,7 +481,7 @@
+@@ -481,7 +481,7 @@ tryagain:
  		return -1;
  	}
  
@@ -15,7 +15,7 @@ replay rejection. Permitted sender retransmits return success internally.
  		/*
  		 * Authentication failures happen when an active attacker tries to
  		 * insert malicious RTP packets. Furthermore, authentication failures
-@@ -533,7 +533,7 @@
+@@ -533,7 +533,7 @@ static int ast_srtp_protect(struct ast_s
      output_len = sizeof(srtp->buf);
      res = rtcp ? srtp_protect_rtcp(srtp->session, localbuf, *len, localbuf, &output_len, 0)
          : srtp_protect(srtp->session, localbuf, *len, localbuf, &output_len, 0);

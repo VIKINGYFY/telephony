@@ -2,7 +2,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
 
 --- a/configure.ac
 +++ b/configure.ac
-@@ -2725,16 +2725,16 @@
+@@ -2725,16 +2725,16 @@ AC_SUBST(CRYPT_INCLUDE)
  AC_CHECK_LIB([crypt], [crypt_r],
      [AC_DEFINE([HAVE_CRYPT_R], [1], [Define to 1 if you have the 'crypt_r' function.])])
  
@@ -25,7 +25,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
      AC_MSG_WARN([*** configure script.])
      AC_MSG_WARN([***])
      AC_MSG_WARN([*** If you do not need SRTP support re-run configure])
-@@ -2744,17 +2744,17 @@
+@@ -2744,17 +2744,17 @@ AST_EXT_LIB_CHECK_SHARED([SRTP], [srtp2]
  
  if test "x$PBX_SRTP" = x1;
  then
@@ -34,14 +34,13 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
 -    AST_EXT_LIB_CHECK([SRTP_GCM], [srtp2], [srtp_crypto_policy_set_aes_gcm_128_8_auth])
 -    AST_EXT_LIB_CHECK([SRTP_SHUTDOWN], [srtp2], [srtp_shutdown], [srtp2/srtp.h])
 -    AST_EXT_LIB_CHECK([SRTP_GET_VERSION], [srtp2], [srtp_get_version_string], [srtp2/srtp.h])
--
--    # libsrtp2 removed support for PRNG, so we require OpenSSL
 +    AST_EXT_LIB_CHECK([SRTP_256], [srtp3], [srtp_crypto_policy_set_aes_cm_256_hmac_sha1_80])
 +    AST_EXT_LIB_CHECK([SRTP_192], [srtp3], [srtp_crypto_policy_set_aes_cm_192_hmac_sha1_80])
 +    AST_EXT_LIB_CHECK([SRTP_GCM], [srtp3], [srtp_policy_set_profile])
 +    AST_EXT_LIB_CHECK([SRTP_SHUTDOWN], [srtp3], [srtp_shutdown], [srtp3/srtp.h])
 +    AST_EXT_LIB_CHECK([SRTP_GET_VERSION], [srtp3], [srtp_get_version_string], [srtp3/srtp.h])
-+
+ 
+-    # libsrtp2 removed support for PRNG, so we require OpenSSL
 +    # libsrtp3 removed support for PRNG, so we require OpenSSL
      if test "x$PBX_OPENSSL" != x1;
      then
@@ -62,7 +61,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  # include "srtp/srtp_compat.h"
  # include <openssl/rand.h>
  #else
-@@ -102,6 +102,9 @@
+@@ -102,6 +102,9 @@ struct ast_srtp {
  
  struct ast_srtp_policy {
  	srtp_policy_t sp;
@@ -72,7 +71,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  };
  
  /*! Tracks whether or not we've initialized the libsrtp library */
-@@ -190,26 +193,20 @@
+@@ -190,26 +193,20 @@ static int policy_hash_fn(const void *ob
  {
  	const struct ast_srtp_policy *policy = obj;
  
@@ -85,10 +84,12 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  	const struct ast_srtp_policy *one = obj, *two = arg;
  
 -	return one->sp.ssrc.type == two->sp.ssrc.type && one->sp.ssrc.value == two->sp.ssrc.value;
--}
--
++	return one->ssrc.type == two->ssrc.type && one->ssrc.value == two->ssrc.value;
+ }
+ 
 -static struct ast_srtp_policy *find_policy(struct ast_srtp *srtp, const srtp_policy_t *policy, int flags)
--{
++static struct ast_srtp_policy *find_policy(struct ast_srtp *srtp, const srtp_ssrc_t *ssrc, int flags)
+ {
 -	struct ast_srtp_policy tmp = {
 -		.sp = {
 -			.ssrc.type = policy->ssrc.type,
@@ -97,17 +98,12 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
 -	};
 -
 -	return ao2_t_find(srtp->policies, &tmp, flags, "Looking for policy");
-+	return one->ssrc.type == two->ssrc.type && one->ssrc.value == two->ssrc.value;
-+}
-+
-+static struct ast_srtp_policy *find_policy(struct ast_srtp *srtp, const srtp_ssrc_t *ssrc, int flags)
-+{
 +    struct ast_srtp_policy tmp = { .ssrc = *ssrc };
 +    return ao2_t_find(srtp->policies, &tmp, flags, "Looking for policy");
  }
  
  static struct ast_srtp *res_srtp_new(void)
-@@ -258,32 +255,30 @@
+@@ -258,32 +255,30 @@ static void ast_srtp_policy_set_ssrc(str
  		unsigned long ssrc, int inbound)
  {
  	if (ssrc) {
@@ -117,9 +113,8 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
 +		policy->ssrc.value = ssrc;
  	} else {
 -		policy->sp.ssrc.type = inbound ? ssrc_any_inbound : ssrc_any_outbound;
--	}
 +		policy->ssrc.type = inbound ? ssrc_any_inbound : ssrc_any_outbound;
-+	}
+ 	}
 +	srtp_policy_set_ssrc(policy->sp, policy->ssrc);
  }
  
@@ -131,8 +126,11 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
 -		ast_free(policy->sp.key);
 -		policy->sp.key = NULL;
 -	}
--}
--
++    struct ast_srtp_policy *policy = obj;
++    srtp_policy_destroy(policy->sp);
++    ast_free(policy->key);
+ }
+ 
 -static struct ast_srtp_policy *ast_srtp_policy_alloc()
 -{
 -	struct ast_srtp_policy *tmp;
@@ -142,11 +140,6 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
 -	}
 -
 -	return tmp;
-+    struct ast_srtp_policy *policy = obj;
-+    srtp_policy_destroy(policy->sp);
-+    ast_free(policy->key);
-+}
-+
 +static struct ast_srtp_policy *ast_srtp_policy_alloc(void)
 +{
 +    struct ast_srtp_policy *tmp;
@@ -159,12 +152,13 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  }
  
  static void ast_srtp_policy_destroy(struct ast_srtp_policy *policy)
-@@ -291,85 +286,79 @@
+@@ -291,85 +286,79 @@ static void ast_srtp_policy_destroy(stru
  	ao2_t_ref(policy, -1, "Destroying policy");
  }
  
 -static int policy_set_suite(crypto_policy_t *p, enum ast_srtp_suite suite)
--{
++static int policy_apply_key(struct ast_srtp_policy *policy)
+ {
 -	switch (suite) {
 -	case AST_AES_CM_128_HMAC_SHA1_80:
 -		crypto_policy_set_aes_cm_128_hmac_sha1_80(p);
@@ -215,8 +209,6 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
 -		ast_log(LOG_ERROR, "Invalid crypto suite: %u\n", suite);
 -		return -1;
 -	}
-+static int policy_apply_key(struct ast_srtp_policy *policy)
-+{
 +    srtp_profile_t profile;
 +    size_t key_len, salt_len;
 +    if (!policy->key || srtp_policy_get_profile(policy->sp, &profile) != srtp_err_status_ok ||
@@ -314,7 +306,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  }
  
  static int ast_srtp_get_random(unsigned char *key, size_t len)
-@@ -409,7 +398,17 @@
+@@ -409,7 +398,17 @@ tryagain:
  	}
  
  	for (i = 0; i < 2; i++) {
@@ -333,7 +325,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  		if (res != err_status_no_ctx) {
  			break;
  		}
-@@ -447,7 +446,7 @@
+@@ -447,7 +446,7 @@ tryagain:
  
  			ast_debug(5, "SRTP try to re-create\n");
  			if (policy) {
@@ -342,7 +334,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  				if (res_srtp_create == err_status_ok) {
  					ast_debug(5, "SRTP re-created with first policy\n");
  					ao2_t_ref(policy, -1, "Unreffing first policy for re-creating srtp session");
-@@ -457,7 +456,7 @@
+@@ -457,7 +456,7 @@ tryagain:
  						ast_debug(5, "Add all the other %d policies\n",
  							policies_count - 1);
  						while ((policy = ao2_iterator_next(&it))) {
@@ -351,7 +343,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  							ao2_t_ref(policy, -1, "Unreffing n-th policy for re-creating srtp session");
  						}
  					}
-@@ -515,6 +514,7 @@
+@@ -515,6 +514,7 @@ static int ast_srtp_protect(struct ast_s
  {
  	int res;
  	unsigned char *localbuf;
@@ -359,7 +351,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  
  	if (!srtp->session) {
  		ast_log(LOG_ERROR, "SRTP protect %s - missing session\n", rtcp ? "rtcp" : "rtp");
-@@ -522,7 +522,7 @@
+@@ -522,7 +522,7 @@ static int ast_srtp_protect(struct ast_s
  		return -1;
  	}
  
@@ -368,7 +360,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  		return -1;
  	}
  
-@@ -530,12 +530,16 @@
+@@ -530,12 +530,16 @@ static int ast_srtp_protect(struct ast_s
  
  	memcpy(localbuf, *buf, *len);
  
@@ -386,7 +378,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  	return *len;
  }
  
-@@ -550,7 +554,7 @@
+@@ -550,7 +554,7 @@ static int ast_srtp_create(struct ast_sr
  	ast_module_ref(ast_module_info->self);
  
  	/* Any failures after this point can use ast_srtp_destroy to destroy the instance */
@@ -395,7 +387,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  	if (status != err_status_ok) {
  		/* Session either wasn't created or was created and dealloced. */
  		temp->session = NULL;
-@@ -603,14 +607,14 @@
+@@ -603,14 +607,14 @@ static int ast_srtp_add_stream(struct as
  	struct ast_srtp_policy *match;
  
  	/* For existing streams, replace if its an SSRC stream, or bail if its a wildcard */
@@ -414,7 +406,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  			}
  			ao2_t_unlink(srtp->policies, match, "Remove existing match policy");
  			ao2_t_ref(match, -1, "Unreffing already existing policy");
-@@ -618,12 +622,12 @@
+@@ -618,12 +622,12 @@ static int ast_srtp_add_stream(struct as
  	}
  
  	ast_debug(3, "Adding new policy for %s %u\n",
@@ -432,7 +424,7 @@ Subject: [PATCH] asterisk: migrate SRTP policies and packet APIs to libsrtp3
  		return -1;
  	}
  
-@@ -635,20 +639,18 @@
+@@ -635,20 +639,18 @@ static int ast_srtp_add_stream(struct as
  static int ast_srtp_change_source(struct ast_srtp *srtp, unsigned int from_ssrc, unsigned int to_ssrc)
  {
  	struct ast_srtp_policy *match;

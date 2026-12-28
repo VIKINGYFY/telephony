@@ -1,6 +1,9 @@
 --- a/apps/app_queue.c
 +++ b/apps/app_queue.c
-@@ -4792,2 +4792,6 @@
+@@ -4838,8 +4838,12 @@ static int is_longest_waiting_caller(str
+ 								is_longest_waiting = 0;
+ 							}
+ 						} else if (ch->start < caller->start) {
 -							ast_debug(1, "Queue %s has a call at position %i that's been waiting longer (%li vs %li)\n",
 -									  q->name, ch->pos, ch->start, caller->start);
 +							char time1[AST_TIME_T_LEN];
@@ -9,3 +12,6 @@
 +							ast_time_t_to_string(caller->start, time2, sizeof(time2));
 +							ast_debug(1, "Queue %s has a call at position %i that's been waiting longer (%s vs %s)\n",
 +									  q->name, ch->pos, time1, time2);
+ 							is_longest_waiting = 0;
+ 						}
+ 						break;
