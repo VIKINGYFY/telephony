@@ -33,12 +33,6 @@ config FS_WITH_PNG
 	help
 	  Add PNG support to FreeSWITCH
 
-config FS_WITH_SRTP
-	bool "Compile with SRTP support"
-	default y
-	help
-	  Compile with SRTP support.
-
 config FS_WITH_VPX
 	bool "Compile with VPx support"
 	depends on FS_WITH_LIBYUV

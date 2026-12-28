@@ -4,7 +4,7 @@ APR defines top_blddir, while modern libtool substitutes top_builddir.
 
 --- a/libs/apr/build/apr_rules.mk.in
 +++ b/libs/apr/build/apr_rules.mk.in
-@@ -35,7 +35,7 @@
+@@ -35,7 +35,7 @@ CC=@CC@
  RM=@RM@
  AWK=@AWK@
  SHELL=@SHELL@

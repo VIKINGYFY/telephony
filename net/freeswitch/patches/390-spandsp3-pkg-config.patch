@@ -1,6 +1,6 @@
 --- a/configure.ac
 +++ b/configure.ac
-@@ -700,7 +700,7 @@ PKG_CHECK_MODULES([MARIADB], [libmariadb
+@@ -698,7 +698,7 @@ PKG_CHECK_MODULES([MARIADB], [libmariadb
    ])
  ])
  

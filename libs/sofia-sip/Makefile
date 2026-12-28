@@ -6,15 +6,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=sofia-sip
-PKG_VERSION:=20261113
+PKG_VERSION:=20261228
 PKG_RELEASE:=1
 
-PKG_SOURCE_DATE:=2026-10-27
-PKG_SOURCE_VERSION:=3cc785eeb186d6103ea628d15ec4915f1a59be1b
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-3cc785eeb186.tar.gz
+PKG_SOURCE_DATE:=2026-12-14
+PKG_SOURCE_VERSION:=22a2c2a3cb7221324ac9faa91bbd885bdb86495c
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-22a2c2a3cb72.tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/freeswitch/sofia-sip/tar.gz/$(PKG_SOURCE_VERSION)?
-PKG_HASH:=c40c0736ee234752d690794495df90e0d6bb69e878bacdd58f7bad3e034a2230
-PKG_BUILD_DIR:=$(BUILD_DIR)/sofia-sip-3cc785eeb186d6103ea628d15ec4915f1a59be1b
+PKG_HASH:=484cf20bcc8f5fb59344161bec00434507576584a670c5b3a472cbc089659f6c
+PKG_BUILD_DIR:=$(BUILD_DIR)/sofia-sip-22a2c2a3cb7221324ac9faa91bbd885bdb86495c
 
 # sofia-sip adds a version to include path
 # need to update this when the version changes

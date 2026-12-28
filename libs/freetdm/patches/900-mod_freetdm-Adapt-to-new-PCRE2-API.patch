@@ -5,7 +5,7 @@ owns both the compiled regex and match data.
 
 --- a/mod_freetdm/mod_freetdm.c
 +++ b/mod_freetdm/mod_freetdm.c
-@@ -2325,21 +2325,17 @@
+@@ -2325,21 +2325,17 @@ static FIO_SIGNAL_CB_FUNCTION(on_fxo_sig
  			switch_set_string(caller_data->collected, dtmf);
  
  			if ((regex || fail_regex) && !zstr(dtmf)) {
@@ -29,7 +29,7 @@ owns both the compiled regex and match data.
  					ftdm_log(FTDM_LOG_DEBUG, "DTMF [%s] vs dial regex %s %s\n", dtmf, regex, match ? "matched" : "did not match");
  				}
  				ftdm_log(FTDM_LOG_DEBUG, "returning %s to COLLECT event with DTMF %s\n", status == FTDM_SUCCESS ? "success" : "break", dtmf);
-@@ -2545,21 +2541,17 @@
+@@ -2545,21 +2541,17 @@ static FIO_SIGNAL_CB_FUNCTION(on_fxs_sig
  			switch_set_string(caller_data->collected, dtmf);
  
  			if ((regex || fail_regex) && !zstr(dtmf)) {
@@ -53,7 +53,7 @@ owns both the compiled regex and match data.
  					ftdm_log(FTDM_LOG_DEBUG, "DTMF [%s] vs dial regex %s %s\n", dtmf, regex, match ? "matched" : "did not match");
  				}
  				ftdm_log(FTDM_LOG_DEBUG, "returning %s to COLLECT event with DTMF %s\n", status == FTDM_SUCCESS ? "success" : "break", dtmf);
-@@ -2631,22 +2623,18 @@
+@@ -2631,22 +2623,18 @@ static FIO_SIGNAL_CB_FUNCTION(on_r2_sign
  			ftdm_log(FTDM_LOG_DEBUG, "R2 DNIS so far [%s]\n", caller_data->dnis.digits);
  
  			if ((regex || fail_regex) && !zstr(caller_data->dnis.digits)) {

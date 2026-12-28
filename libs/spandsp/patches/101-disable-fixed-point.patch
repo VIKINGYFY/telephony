@@ -1,6 +1,6 @@
 --- a/configure.ac
 +++ b/configure.ac
-@@ -435,10 +435,7 @@ if test "$enable_fixed_point" = "yes" ; then
+@@ -465,10 +465,7 @@ if test "$enable_fixed_point" = "yes" ;
      AC_DEFINE([SPANDSP_USE_FIXED_POINT], [1], [Enable fixed point processing, where possible, instead of floating point])
      SPANDSP_USE_FIXED_POINT="#define SPANDSP_USE_FIXED_POINT 1"
  else

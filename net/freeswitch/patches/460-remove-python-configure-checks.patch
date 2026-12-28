@@ -1,6 +1,6 @@
 --- a/configure.ac
 +++ b/configure.ac
-@@ -1876,36 +1876,24 @@ then
+@@ -1831,36 +1831,24 @@ then
  		fi
  		AC_MSG_RESULT([$PYTHON3_VER])
  

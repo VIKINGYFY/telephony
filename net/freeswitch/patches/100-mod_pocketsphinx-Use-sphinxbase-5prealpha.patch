@@ -26,12 +26,12 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
  POCKETSPHINX_DIR=$(switch_srcdir)/libs/$(POCKETSPHINX)
  POCKETSPHINX_BUILDDIR=$(switch_builddir)/libs/$(POCKETSPHINX)
  SPHINXBASE_LA=$(SPHINXBASE_BUILDDIR)/src/libsphinxbase/libsphinxbase.la
-@@ -64,7 +64,7 @@ $(DESTDIR)$(grammardir)/model/communicat
+@@ -70,7 +70,7 @@ $(DESTDIR)$(grammardir)/model/communicat
  	cp -rp $(switch_srcdir)/libs/Communicator_semi_40.cd_semi_6000/* $(DESTDIR)$(grammardir)/model/communicator
  
  dictionary:
 -	@install -m0644 $(POCKETSPHINX_DIR)/model/lm/en_US/cmu07a.dic $(DESTDIR)$(grammardir)/default.dic
 +	@install -m0644 $(POCKETSPHINX_DIR)/model/en-us/cmudict-en-us.dict $(DESTDIR)$(grammardir)/default.dic
  
- install-data-local: $(DESTDIR)$(grammardir)/model $(DESTDIR)$(grammardir)/model/communicator dictionary
- 
+ if HAVE_POCKETSPHINX
+ install-data-local: $(POCKETSPHINX_DIR) $(DESTDIR)$(grammardir)/model $(DESTDIR)$(grammardir)/model/communicator dictionary

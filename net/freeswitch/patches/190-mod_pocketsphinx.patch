@@ -1,6 +1,6 @@
 --- a/src/mod/asr_tts/mod_pocketsphinx/Makefile.am
 +++ b/src/mod/asr_tts/mod_pocketsphinx/Makefile.am
-@@ -27,7 +27,7 @@ $(SPHINXBASE_DIR):
+@@ -33,7 +33,7 @@ $(SPHINXBASE_DIR):
  
  $(SPHINXBASE_BUILDDIR)/Makefile: $(SPHINXBASE_DIR)
  	mkdir -p $(SPHINXBASE_BUILDDIR)
@@ -9,7 +9,7 @@
  	$(TOUCH_TARGET)
  
  $(SPHINXBASE_BUILDDIR)/buildstamp: $(SPHINXBASE_BUILDDIR)/Makefile
-@@ -45,7 +45,7 @@ $(POCKETSPHINX_DIR):
+@@ -51,7 +51,7 @@ $(POCKETSPHINX_DIR):
  
  $(POCKETSPHINX_BUILDDIR)/Makefile: $(POCKETSPHINX_DIR) $(SPHINXBASE_LA) $(SPHINXBASE_LA2)
  	mkdir -p $(POCKETSPHINX_BUILDDIR)

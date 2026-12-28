@@ -1,6 +1,6 @@
 --- a/Makefile.am
 +++ b/Makefile.am
-@@ -557,8 +557,15 @@ src/include/switch_version.h: src/includ
+@@ -587,8 +587,15 @@ src/include/switch_version.h: src/includ
  libs/libedit/src/.libs/libedit.a:
  	cd libs/libedit && $(MAKE)
  

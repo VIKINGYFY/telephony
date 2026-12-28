@@ -6,15 +6,15 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=freeswitch
-PKG_VERSION:=20261113
+PKG_VERSION:=20261228
 PKG_RELEASE:=1
 
-PKG_SOURCE_DATE:=2026-11-09
-PKG_SOURCE_VERSION:=b791f28d010f165c8e057602c2b7e60111706454
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-b791f28d010f.tar.gz
+PKG_SOURCE_DATE:=2026-12-27
+PKG_SOURCE_VERSION:=ef49fd0062819ac7234b18cab315f33437e9075a
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-ef49fd006281.tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/signalwire/freeswitch/tar.gz/$(PKG_SOURCE_VERSION)?
-PKG_HASH:=7e8f8748a1e2d0f0baffd1a4d5f3940fa3099bd6f2d8bf60d4c471f9ced00762
-PKG_BUILD_DIR:=$(BUILD_DIR)/freeswitch-b791f28d010f165c8e057602c2b7e60111706454
+PKG_HASH:=d85589cd3777b2630305c100c41731464023016291d8f1bc2f28c0ddf1f2d916
+PKG_BUILD_DIR:=$(BUILD_DIR)/freeswitch-ef49fd0062819ac7234b18cab315f33437e9075a
 PKG_MAINTAINER:=
 
 PKG_CPE_ID:=cpe:/a:freeswitch:freeswitch
@@ -194,7 +194,6 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_FS_WITH_LIBYUV \
 	CONFIG_FS_WITH_ODBC \
 	CONFIG_FS_WITH_PNG \
-	CONFIG_FS_WITH_SRTP \
 	CONFIG_FS_WITH_VPX \
 	CONFIG_LIBC \
 	CONFIG_PACKAGE_freeswitch-misc-perl-esl \
@@ -295,6 +294,8 @@ $(call Package/freeswitch/Default)
 	  +FS_WITH_PNG:libpng \
 	  +libcurl \
 	  +libedit \
+	  +libminiupnpc \
+	  +libnatpmp \
 	  +libopenssl \
 	  +libpcre2 \
 	  +libpthread \
@@ -303,6 +304,7 @@ $(call Package/freeswitch/Default)
 	  +libspeex \
 	  +libspeexdsp \
 	  +libsqlite3 \
+	  +libsrtp2 \
 	  +libuuid \
 	  +sofia-sip \
 	  +zlib
@@ -553,7 +555,6 @@ CONFIGURE_ARGS+= \
 	$(call autoconf_bool,CONFIG_FS_WITH_DEBUG,debug) \
 	$(call autoconf_bool,CONFIG_FS_WITH_LIBYUV,libyuv) \
 	$(call autoconf_bool,CONFIG_FS_WITH_ODBC,core-odbc-support) \
-	$(call autoconf_bool,CONFIG_FS_WITH_SRTP,srtp) \
 	$(call autoconf_bool,CONFIG_FS_WITH_VPX,libvpx) \
 	$(if $(CONFIG_FS_WITH_FREETYPE),,--without-freetype) \
 	$(if $(CONFIG_FS_WITH_ODBC),--with-odbc-lib="$(STAGING_DIR)$(FS_LIB_DIR)") \

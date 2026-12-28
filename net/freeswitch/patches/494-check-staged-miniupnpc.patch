@@ -1,0 +1,16 @@
+OpenWrt stages the MiniUPnPc headers and library without a pkg-config file.
+
+--- a/configure.ac
++++ b/configure.ac
+@@ -1317,7 +1317,10 @@ PKG_CHECK_MODULES([SQLITE], [sqlite3 >=
+ PKG_CHECK_MODULES([CURL], [libcurl >= 7.19])
+ PKG_CHECK_MODULES([PCRE2], [libpcre2-8 >=  10.00])
+ PKG_CHECK_MODULES([SPEEX], [speex >= 1.2rc1 speexdsp >= 1.2rc1])
+-PKG_CHECK_MODULES([MINIUPNPC], [miniupnpc >= 2.1])
++AC_CHECK_HEADER([miniupnpc/miniupnpc.h], [], [AC_MSG_ERROR([miniupnpc headers required])])
++AC_CHECK_LIB([miniupnpc], [upnpDiscover], [MINIUPNPC_LIBS=-lminiupnpc],
++             [AC_MSG_ERROR([libminiupnpc required])])
++AC_SUBST([MINIUPNPC_LIBS])
+ PKG_CHECK_MODULES([SRTP], [libsrtp2 >= 2.1.0])
+ 
+ AC_CHECK_HEADER([natpmp.h], [], [AC_MSG_ERROR([no usable libnatpmp; please install libnatpmp devel package or equivalent])])
