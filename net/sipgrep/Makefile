@@ -9,33 +9,36 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=sipgrep
-PKG_VERSION:=20261113
-PKG_RELEASE:=2
+PKG_VERSION:=20261228
+PKG_RELEASE:=1
 
-PKG_SOURCE_DATE:=2026-11-12
-PKG_SOURCE_VERSION:=e8b9d97cbc441058e7d5be04f5ab325afc02ea77
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-e8b9d97cbc44.tar.gz
+PKG_SOURCE_DATE:=2026-12-28
+PKG_SOURCE_VERSION:=a7f74eee8b27101974d897e6fad73d33286faea4
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-a7f74eee8b27.tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/sipcapture/sipgrep/tar.gz/$(PKG_SOURCE_VERSION)?
-PKG_HASH:=20c65b3a7eaac7f7f8f58917723c2b8c9ed179b64ad8334f2c3c69a2e211d52c
-PKG_BUILD_DIR:=$(BUILD_DIR)/sipgrep-e8b9d97cbc441058e7d5be04f5ab325afc02ea77
+PKG_HASH:=5a3765df3264302480e2bd1ed9cb3fe00be164ab1bcf0e6d3b71e9329140de8f
+PKG_BUILD_DIR:=$(BUILD_DIR)/sipgrep-a7f74eee8b27101974d897e6fad73d33286faea4
 
-PKG_MAINTAINER:=
-PKG_LICENSE:=GPL-3.0
+PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
-PKG_FIXUP:=autoreconf
-PKG_INSTALL:=1
+PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
+PKG_BUILD_FLAGS:=no-mips16
 
-PKG_CONFIG_DEPENDS:=CONFIG_IPV6
+GO_PKG:=github.com/sipcapture/sipgrep
+GO_PKG_BUILD_PKG:=$(GO_PKG)/cmd/sipgrep
+GO_PKG_TAGS:=libpcap
+GO_PKG_LDFLAGS_X:=$(GO_PKG)/internal/version.Commit=$(PKG_SOURCE_VERSION)
 
 include $(INCLUDE_DIR)/package.mk
+include $(TOPDIR)/feeds/packages/lang/golang/golang-package.mk
 
 define Package/sipgrep
   SECTION:=utils
   CATEGORY:=Utilities
   SUBMENU:=Telephony
-  DEPENDS:=+libpcap +libpcre2
+  DEPENDS:=$(GO_ARCH_DEPENDS) +libpcap
   TITLE:=Command line tool to sniff, capture, display SIP messages
   URL:=https://github.com/sipcapture/sipgrep
 endef
@@ -46,11 +49,5 @@ troubleshoot SIP signaling over IP networks, allowing the user to
 specify extended regular expressions matching against SIP headers.
 endef
 
-CONFIGURE_ARGS+=$(if $(CONFIG_IPV6),en,dis)able-ipv6
-
-define Package/sipgrep/install
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/sipgrep $(1)/usr/bin
-endef
-
+$(eval $(call GoBinPackage,sipgrep))
 $(eval $(call BuildPackage,sipgrep))
