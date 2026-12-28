@@ -1,22 +1,28 @@
 --- a/daemon/Makefile
 +++ b/daemon/Makefile
-@@ -107,8 +107,5 @@
+@@ -111,11 +111,8 @@ ifneq ($(have_liburing),yes)
+ LIBSRCS += uring.c
+ endif
+ 
 -MDS := rtpengine.ronn
 -MANS := $(MDS:.ronn=.8)
-
+ 
  include ../lib/common.Makefile
-
+ 
  install: $(TARGET) $(MANS)
  	install -m 0755 -D $(TARGET) $(DESTDIR)/usr/bin/$(TARGET)
 -	install -m 0644 -D $(TARGET).8 $(DESTDIR)/usr/share/man/man8/$(TARGET).8
 --- a/recording-daemon/Makefile
 +++ b/recording-daemon/Makefile
-@@ -53,8 +53,5 @@
+@@ -53,11 +53,8 @@ LIBSRCS += $(CODEC_SRCS)
+ LIBSRCS += arena.c
+ LIBASM := mvr2s_x64_avx2.S mvr2s_x64_avx512.S mix_in_x64_avx2.S mix_in_x64_avx512bw.S mix_in_x64_sse2.S
+ 
 -MDS := rtpengine-recording.ronn
 -MANS := $(MDS:.ronn=.8)
-
+ 
  include ../lib/common.Makefile
-
+ 
  install: $(TARGET) $(MANS)
  	install -m 0755 -D $(TARGET) $(DESTDIR)/usr/bin/$(TARGET)
 -	install -m 0644 -D $(TARGET).8 $(DESTDIR)/usr/share/man/man8/$(TARGET).8

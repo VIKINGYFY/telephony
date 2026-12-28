@@ -1,5 +1,11 @@
 --- a/utils/gen-common-flags
 +++ b/utils/gen-common-flags
-@@ -103,1 +103,1 @@
+@@ -106,7 +106,7 @@ if pkg-config --exists hiredis_ssl; then
+ fi
+ 
+ # look for libsystemd
 -if pkg-config --exists libsystemd; then
 +if false; then
+   gen-pkgconf-flags LIBSYSTEMD        libsystemd
+   echo "CFLAGS_LIBSYSTEMD += -DHAVE_LIBSYSTEMD"
+ fi

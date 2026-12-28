@@ -2,7 +2,7 @@ Subject: [PATCH] libsrtp: expose checked authentication tag lengths
 
 --- a/include/srtp.h
 +++ b/include/srtp.h
-@@ -371,6 +371,15 @@
+@@ -375,6 +375,15 @@ srtp_err_status_t srtp_policy_set_profil
   *    - srtp_err_status_ok if the profile was returned.
   *    - srtp_err_status_bad_param if any argument is NULL.
   */
@@ -20,7 +20,7 @@ Subject: [PATCH] libsrtp: expose checked authentication tag lengths
  
 --- a/srtp/srtp_policy.c
 +++ b/srtp/srtp_policy.c
-@@ -997,6 +997,32 @@
+@@ -1073,6 +1073,32 @@ srtp_err_status_t srtp_policy_set_profil
      return srtp_err_status_ok;
  }
  

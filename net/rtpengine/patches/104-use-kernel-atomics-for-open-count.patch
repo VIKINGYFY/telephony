@@ -1,0 +1,48 @@
+Use kernel atomics for the open count to avoid libgcc outline atomics on arm64.
+
+--- a/kernel-module/nft_rtpengine.c
++++ b/kernel-module/nft_rtpengine.c
+@@ -456,7 +456,7 @@ struct re_shm {
+ 
+ struct rtpengine_table {
+ 	atomic_t			refcnt;
+-	int				opencnt;
++	atomic_t			opencnt;
+ 	rwlock_t			target_lock;
+ 
+ 	unsigned int			id;
+@@ -910,6 +910,7 @@ static struct rtpengine_table *new_table
+ 	}
+ 
+ 	atomic_set(&t->refcnt, 1);
++	atomic_set(&t->opencnt, 0);
+ 	rwlock_init(&t->target_lock);
+ 	INIT_LIST_HEAD(&t->calls);
+ 	INIT_LIST_HEAD(&t->packet_streams);
+@@ -1448,7 +1449,7 @@ static int proc_status_show(struct seq_f
+ 
+ 	read_lock_irqsave(&t->target_lock, flags);
+ 	seq_printf(m, "Refcount:    %u\n", atomic_read(&t->refcnt));
+-	seq_printf(m, "Opencount:   %d\n", __atomic_load_n(&t->opencnt, __ATOMIC_RELAXED));
++	seq_printf(m, "Opencount:   %d\n", atomic_read(&t->opencnt));
+ 	seq_printf(m, "Targets:     %u\n", t->num_targets);
+ 	read_unlock_irqrestore(&t->target_lock, flags);
+ 
+@@ -3207,7 +3208,7 @@ static int proc_control_open(struct inod
+ 	if (!t)
+ 		return -ENOENT;
+ 
+-	__atomic_add_fetch(&t->opencnt, 1, __ATOMIC_RELAXED);
++	atomic_inc(&t->opencnt);
+ 
+ 	file->private_data = t;
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(5,1,0)
+@@ -3224,7 +3225,7 @@ static int proc_control_close(struct ino
+ 	if (!t)
+ 		return 0;
+ 
+-	__atomic_sub_fetch(&t->opencnt, 1, __ATOMIC_RELAXED);
++	atomic_dec(&t->opencnt);
+ 
+ 	file->private_data = NULL;
+ 	table_put(t);

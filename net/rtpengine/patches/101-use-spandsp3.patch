@@ -1,5 +1,11 @@
 --- a/utils/gen-common-flags
 +++ b/utils/gen-common-flags
-@@ -94,1 +94,1 @@
+@@ -91,7 +91,7 @@ if [ "${with_transcoding:-yes}" = yes ];
+   gen-pkgconf-flags LIBAVUTIL           libavutil
+   gen-pkgconf-flags LIBSWRESAMPLE       libswresample
+   gen-pkgconf-flags LIBSWSCALE          libswscale
 -  gen-pkgconf-flags SPANDSP             spandsp
 +  gen-pkgconf-flags SPANDSP             spandsp3
+ fi
+ 
+ if pkg-config --exists libmosquitto; then

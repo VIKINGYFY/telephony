@@ -5,12 +5,12 @@ Make the bitfield header request its own definitions.
 
 --- a/src/rtp.h
 +++ b/src/rtp.h
-@@ -28,6 +28,8 @@
- 
+@@ -29,6 +29,8 @@
  #ifndef _RTP_H_
  #define _RTP_H_
-+
-+#include "rtpp_endian.h"
  
++#include "rtpp_endian.h"
++
  /*
   * RTP payload types
+  */
